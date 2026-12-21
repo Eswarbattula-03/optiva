@@ -20,6 +20,12 @@ from apps.accounts.models import CustomerProfile
 from apps.assistant.services import generate_ai_reply
 from apps.cart.models import Cart, CartItem
 from apps.core.models import HeroBanner
+from apps.core.mongo_store import (
+    log_ai_conversation,
+    log_ai_interaction,
+    log_analytics_event,
+    log_user_activity,
+)
 from apps.core.validators import format_inr
 from apps.orders.models import Order, OrderItem
 from apps.payments.models import Payment
@@ -119,6 +125,12 @@ def mobile_login(request):
         return Response({"ok": False, "error": "Invalid credentials."}, status=401)
     prefs = _seed_user_os(user)
     token, _ = Token.objects.get_or_create(user=user)
+    log_user_activity(
+        "user_login",
+        user_id=user.id,
+        metadata={"source": "mobile"},
+        non_blocking=True,
+    )
     return Response({"ok": True, "token": token.key, "user": _serialize_user(user, prefs)})
 
 
@@ -144,6 +156,13 @@ def mobile_register(request):
     )
     prefs = _seed_user_os(user)
     token, _ = Token.objects.get_or_create(user=user)
+    log_user_activity(
+        "user_registered",
+        user_id=user.id,
+        metadata={"source": "mobile"},
+        dedupe_key=f"user_registered:{user.id}",
+        non_blocking=True,
+    )
     return Response(
         {"ok": True, "token": token.key, "user": _serialize_user(user, prefs)},
         status=status.HTTP_201_CREATED,
@@ -153,7 +172,14 @@ def mobile_register(request):
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def mobile_logout(request):
+    user_id = request.user.id
     Token.objects.filter(user=request.user).delete()
+    log_user_activity(
+        "user_logout",
+        user_id=user_id,
+        metadata={"source": "mobile"},
+        non_blocking=True,
+    )
     return Response({"ok": True})
 
 
@@ -417,6 +443,22 @@ def mobile_checkout(request):
             status="cod_pending" if method == "cod" else "created",
         )
         cart.items.all().delete()
+    log_user_activity(
+        "order_placed",
+        user_id=request.user.id,
+        metadata={"source": "mobile", "order_number": order.order_number, "payment_method": method, "amount": float(order.total_amount)},
+        dedupe_key=f"order_placed:{order.order_number}",
+        non_blocking=True,
+    )
+    if method == "cod":
+        log_analytics_event(
+            "purchase",
+            path=request.path,
+            user_id=request.user.id,
+            metadata={"source": "mobile", "order_number": order.order_number, "method": "cod", "amount": float(order.total_amount)},
+            dedupe_key=f"purchase:{order.order_number}",
+            non_blocking=True,
+        )
     return Response(
         {
             "ok": True,
@@ -509,4 +551,40 @@ def mobile_assistant_chat(request):
     if not msg:
         return Response({"ok": False, "error": "Message required."}, status=400)
     reply, provider, suggestions = generate_ai_reply(msg)
+    user_id = request.user.id if request.user.is_authenticated else None
+    conv_id = str(request.data.get("conversation_id") or uuid.uuid4()).strip()[:120]
+    turn_id = uuid.uuid4().hex
+    log_ai_conversation(
+        session_id=conv_id,
+        user_id=user_id,
+        title=msg[:60],
+        metadata={"source": "mobile"},
+        non_blocking=True,
+    )
+    log_ai_interaction(
+        conversation_id=conv_id,
+        user_id=user_id,
+        role="user",
+        content=msg,
+        provider=provider,
+        dedupe_key=f"mob_msg:{turn_id}:u",
+        non_blocking=True,
+    )
+    log_ai_interaction(
+        conversation_id=conv_id,
+        user_id=user_id,
+        role="assistant",
+        content=reply,
+        provider=provider,
+        dedupe_key=f"mob_msg:{turn_id}:a",
+        non_blocking=True,
+    )
+    log_analytics_event(
+        event_type="ai_query",
+        path=request.path,
+        user_id=user_id,
+        metadata={"provider": provider, "source": "mobile"},
+        dedupe_key=f"mob_ai_query:{turn_id}",
+        non_blocking=True,
+    )
     return Response({"ok": True, "reply": reply, "provider": provider, "suggested_products": suggestions})

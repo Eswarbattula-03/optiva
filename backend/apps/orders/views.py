@@ -11,6 +11,7 @@ from apps.accounts.models import Address
 from apps.analytics.models import SiteAnalytics
 from apps.cart.models import Coupon
 from apps.cart.services import get_or_create_cart
+from apps.core.mongo_store import log_analytics_event, log_user_activity
 from apps.payments.models import Payment
 from apps.products.models import Product
 
@@ -25,11 +26,19 @@ def checkout(request):
         messages.warning(request, "Your OPTIVA bag is empty. Add a product before checking out.")
         return redirect("products:list")
 
+    user_obj = request.user if request.user.is_authenticated else None
     SiteAnalytics.objects.create(
         event_type="checkout_start",
         path=request.path,
-        user=request.user if request.user.is_authenticated else None,
+        user=user_obj,
         metadata={"cart_total": float(cart.grand_total)},
+    )
+    log_analytics_event(
+        "checkout_start",
+        path=request.path,
+        user_id=user_obj.id if user_obj else None,
+        metadata={"source": "web", "cart_total": float(cart.grand_total)},
+        non_blocking=True,
     )
 
     saved_addresses = Address.objects.filter(user=request.user) if request.user.is_authenticated else []
@@ -116,6 +125,21 @@ def checkout(request):
                         path=request.path,
                         user=order.user,
                         metadata={"order_number": order.order_number, "method": "cod", "amount": float(order.total_amount)},
+                    )
+                    log_user_activity(
+                        "order_placed",
+                        user_id=order.user_id,
+                        metadata={"source": "web", "order_number": order.order_number, "payment_method": "cod", "amount": float(order.total_amount)},
+                        dedupe_key=f"order_placed:{order.order_number}",
+                        non_blocking=True,
+                    )
+                    log_analytics_event(
+                        "purchase",
+                        path=request.path,
+                        user_id=order.user_id,
+                        metadata={"source": "web", "order_number": order.order_number, "method": "cod", "amount": float(order.total_amount)},
+                        dedupe_key=f"purchase:{order.order_number}",
+                        non_blocking=True,
                     )
                     messages.success(
                         request,

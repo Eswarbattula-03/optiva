@@ -4,6 +4,12 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
 
 from apps.analytics.models import SiteAnalytics
+from apps.core.mongo_store import (
+    log_ai_conversation,
+    log_ai_interaction,
+    log_analytics_event,
+    log_user_activity,
+)
 
 from .models import AIConversation, AIMessage
 from .services import generate_ai_reply
@@ -35,9 +41,12 @@ def assistant_chat_api(request):
         )
         request.session["ai_conversation_id"] = str(conversation.session_id)
 
-    AIMessage.objects.create(conversation=conversation, role="user", content=message_text)
+    user_id = request.user.id if request.user.is_authenticated else None
+    session_id_str = str(conversation.session_id)
+
+    user_msg = AIMessage.objects.create(conversation=conversation, role="user", content=message_text)
     reply_text, provider_used, suggested_products = generate_ai_reply(message_text)
-    AIMessage.objects.create(
+    assistant_msg = AIMessage.objects.create(
         conversation=conversation,
         role="assistant",
         content=reply_text,
@@ -49,6 +58,41 @@ def assistant_chat_api(request):
         path=request.path,
         user=request.user if request.user.is_authenticated else None,
         metadata={"provider": provider_used},
+    )
+
+    # Non-blocking, deduplicated MongoDB document logging (never breaks API response)
+    log_ai_conversation(
+        session_id=session_id_str,
+        user_id=user_id,
+        title=conversation.title,
+        metadata={"source": "web"},
+        non_blocking=True,
+    )
+    log_ai_interaction(
+        conversation_id=session_id_str,
+        user_id=user_id,
+        role="user",
+        content=message_text,
+        provider=provider_used,
+        dedupe_key=f"web_msg:{user_msg.id}",
+        non_blocking=True,
+    )
+    log_ai_interaction(
+        conversation_id=session_id_str,
+        user_id=user_id,
+        role="assistant",
+        content=reply_text,
+        provider=provider_used,
+        dedupe_key=f"web_msg:{assistant_msg.id}",
+        non_blocking=True,
+    )
+    log_analytics_event(
+        event_type="ai_query",
+        path=request.path,
+        user_id=user_id,
+        metadata={"provider": provider_used, "source": "web"},
+        dedupe_key=f"ai_query:{assistant_msg.id}",
+        non_blocking=True,
     )
 
     return Response(
@@ -64,7 +108,15 @@ def assistant_chat_api(request):
 
 @api_view(["POST"])
 def assistant_reset_api(request):
-    request.session.pop("ai_conversation_id", None)
+    prev_conv_id = request.session.pop("ai_conversation_id", None)
+    if prev_conv_id:
+        log_user_activity(
+            "ai_conversation_reset",
+            user_id=request.user.id if request.user.is_authenticated else None,
+            metadata={"source": "web", "session_id": str(prev_conv_id)[:120]},
+            dedupe_key=f"ai_reset:{prev_conv_id}",
+            non_blocking=True,
+        )
     return Response({"ok": True})
 
 

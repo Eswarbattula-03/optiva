@@ -9,6 +9,7 @@ from django.urls import reverse
 
 from apps.cart.models import Wishlist
 from apps.cart.services import merge_session_cart_into_user
+from apps.core.mongo_store import log_user_activity
 from apps.orders.models import Order
 
 from .forms import AddressForm, OptivaLoginForm, ProfileUpdateForm, RegisterForm
@@ -50,6 +51,13 @@ def register_view(request):
             login(request, user)
             if old_session_key:
                 merge_session_cart_into_user(old_session_key, user)
+            log_user_activity(
+                "user_registered",
+                user_id=user.id,
+                metadata={"source": "web"},
+                dedupe_key=f"user_registered:{user.id}",
+                non_blocking=True,
+            )
             messages.success(
                 request,
                 "Welcome to OPTIVA! Your account is ready. A verification link has been sent to your email.",
@@ -77,6 +85,12 @@ def login_view(request):
             login(request, user)
             if old_session_key:
                 merge_session_cart_into_user(old_session_key, user)
+            log_user_activity(
+                "user_login",
+                user_id=user.id,
+                metadata={"source": "web"},
+                non_blocking=True,
+            )
             messages.success(request, f"Welcome back, {user.first_name or user.username}.")
             next_url = request.GET.get("next") or request.POST.get("next")
             if next_url and next_url.startswith("/"):
@@ -88,7 +102,15 @@ def login_view(request):
 
 
 def logout_view(request):
+    user_id = request.user.id if request.user.is_authenticated else None
     logout(request)
+    if user_id is not None:
+        log_user_activity(
+            "user_logout",
+            user_id=user_id,
+            metadata={"source": "web"},
+            non_blocking=True,
+        )
     messages.info(request, "You have been signed out of OPTIVA.")
     return redirect("core:home")
 
@@ -103,6 +125,13 @@ def verify_email(request, token):
         profile, _ = CustomerProfile.objects.get_or_create(user=token_obj.user)
         profile.email_verified = True
         profile.save(update_fields=["email_verified"])
+        log_user_activity(
+            "email_verified",
+            user_id=token_obj.user_id,
+            metadata={"source": "web"},
+            dedupe_key=f"email_verified:{token_obj.id}",
+            non_blocking=True,
+        )
         messages.success(request, "Your OPTIVA email address is now verified!")
     return redirect("accounts:profile" if request.user.is_authenticated else "accounts:login")
 

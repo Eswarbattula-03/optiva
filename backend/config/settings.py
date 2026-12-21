@@ -517,6 +517,15 @@ OPENAI_MODEL = os.getenv(
     "gpt-4o-mini"
 ).strip()
 
+# ------------------------------------------------------------------------------
+# MongoDB Atlas (separate document database — Django ORM remains unchanged)
+# Used for future AI conversations, user activity, interaction history & analytics.
+# ------------------------------------------------------------------------------
+MONGODB_URI = os.getenv("MONGODB_URI", "").strip()
+MONGODB_DB_NAME = os.getenv("MONGODB_DB_NAME", "optiva").strip() or "optiva"
+MONGODB_TIMEOUT_MS = int(os.getenv("MONGODB_TIMEOUT_MS", "5000"))
+MONGODB_ASYNC_LOGGING = env_bool("MONGODB_ASYNC_LOGGING", True)
+
 
 # ------------------------------------------------------------------------------
 # Security Headers & Production Settings

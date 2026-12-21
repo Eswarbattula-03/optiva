@@ -8,6 +8,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from apps.analytics.models import SiteAnalytics
+from apps.core.mongo_store import log_analytics_event, log_user_activity
 from apps.core.validators import staff_required
 from apps.orders.models import Order
 
@@ -96,6 +97,21 @@ def verify_payment(request, order_number):
             user=order.user,
             metadata={"order_number": order.order_number, "method": "razorpay", "amount": float(order.total_amount)},
         )
+        log_user_activity(
+            "payment_verified",
+            user_id=order.user_id,
+            metadata={"source": "web", "order_number": order.order_number, "method": "razorpay", "amount": float(order.total_amount)},
+            dedupe_key=f"payment_verified:{order.order_number}",
+            non_blocking=True,
+        )
+        log_analytics_event(
+            "purchase",
+            path=request.path,
+            user_id=order.user_id,
+            metadata={"source": "web", "order_number": order.order_number, "method": "razorpay", "amount": float(order.total_amount)},
+            dedupe_key=f"purchase:{order.order_number}",
+            non_blocking=True,
+        )
         return redirect("payments:success", order_number=order.order_number)
 
     if payment:
@@ -168,6 +184,14 @@ def razorpay_webhook(request):
             payment.order.payment_status = "paid"
             payment.order.status = "confirmed"
             payment.order.save(update_fields=["payment_status", "status"])
+            log_analytics_event(
+                "purchase",
+                path=request.path,
+                user_id=payment.order.user_id,
+                metadata={"source": "webhook", "order_number": payment.order.order_number, "method": "razorpay", "amount": float(payment.order.total_amount)},
+                dedupe_key=f"purchase:{payment.order.order_number}",
+                non_blocking=True,
+            )
         elif event == "payment.failed":
             payment.status = "failed"
             payment.failure_reason = entity.get("error_description", "Payment failed")

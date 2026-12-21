@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.analytics.models import SiteAnalytics
+from apps.core.mongo_store import log_analytics_event, log_user_activity
 from apps.core.validators import format_inr
 from apps.products.models import Product
 
@@ -56,11 +57,26 @@ def add_to_cart(request, product_id):
         item.quantity = min(item.quantity + qty, product.stock)
         item.save(update_fields=["quantity"])
 
+    user_obj = request.user if request.user.is_authenticated else None
+    user_id = user_obj.id if user_obj else None
     SiteAnalytics.objects.create(
         event_type="add_to_cart",
         path=request.path,
-        user=request.user if request.user.is_authenticated else None,
+        user=user_obj,
         metadata={"product_id": product.id, "qty": qty},
+    )
+    log_user_activity(
+        "add_to_cart",
+        user_id=user_id,
+        metadata={"source": "web", "product_id": product.id, "qty": qty},
+        non_blocking=True,
+    )
+    log_analytics_event(
+        "add_to_cart",
+        path=request.path,
+        user_id=user_id,
+        metadata={"source": "web", "product_id": product.id, "qty": qty},
+        non_blocking=True,
     )
     msg = f"Added {product.name} to your OPTIVA bag."
     if _wants_json(request):
@@ -172,6 +188,12 @@ def toggle_wishlist(request, product_id):
         Wishlist.objects.create(user=request.user, product=product)
         added = True
         msg = f"Saved {product.name} to your wishlist."
+    log_user_activity(
+        "wishlist_added" if added else "wishlist_removed",
+        user_id=request.user.id,
+        metadata={"source": "web", "product_id": product.id},
+        non_blocking=True,
+    )
     count = Wishlist.objects.filter(user=request.user).count()
     if _wants_json(request):
         return JsonResponse({"ok": True, "added": added, "wishlist_count": count, "message": msg})

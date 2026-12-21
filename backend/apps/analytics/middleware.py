@@ -1,4 +1,5 @@
 from apps.analytics.models import SiteAnalytics
+from apps.core.mongo_store import log_analytics_event
 
 
 class AnalyticsTrackingMiddleware:
@@ -25,13 +26,21 @@ class AnalyticsTrackingMiddleware:
                     device = "tablet"
                 else:
                     device = "desktop"
+                user_obj = request.user if request.user.is_authenticated else None
                 SiteAnalytics.objects.create(
                     event_type="page_view",
                     path=request.path[:255],
-                    user=request.user if request.user.is_authenticated else None,
+                    user=user_obj,
                     session_key=request.session.session_key or "",
                     referrer=request.META.get("HTTP_REFERER", "")[:255],
                     device_type=device,
+                )
+                log_analytics_event(
+                    event_type="page_view",
+                    path=request.path[:255],
+                    user_id=user_obj.id if user_obj else None,
+                    metadata={"device_type": device, "source": "web"},
+                    non_blocking=True,
                 )
             except Exception:
                 pass

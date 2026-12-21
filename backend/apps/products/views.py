@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.analytics.models import SiteAnalytics
 from apps.cart.models import Wishlist
+from apps.core.mongo_store import log_analytics_event, log_user_activity
 from apps.orders.models import OrderItem
 
 from .forms import ReviewForm
@@ -39,6 +40,13 @@ def product_list(request):
             | Q(category__name__icontains=q)
         )
         SiteAnalytics.objects.create(event_type="search", path=request.path, metadata={"query": q})
+        log_analytics_event(
+            "search",
+            path=request.path,
+            user_id=request.user.id if request.user.is_authenticated else None,
+            metadata={"source": "web", "query": q[:100]},
+            non_blocking=True,
+        )
 
     active_category = None
     if category_slug:
@@ -123,11 +131,19 @@ def product_detail(request, slug):
         is_active=True,
     )
     Product.objects.filter(pk=product.pk).update(views_count=F("views_count") + 1)
+    user_obj = request.user if request.user.is_authenticated else None
     SiteAnalytics.objects.create(
         event_type="product_view",
         path=request.path,
-        user=request.user if request.user.is_authenticated else None,
+        user=user_obj,
         metadata={"product_id": product.pk, "product_name": product.name},
+    )
+    log_analytics_event(
+        "product_view",
+        path=request.path,
+        user_id=user_obj.id if user_obj else None,
+        metadata={"source": "web", "product_id": product.pk, "product_slug": product.slug},
+        non_blocking=True,
     )
 
     reviews = product.reviews.filter(is_approved=True).select_related("user")
@@ -181,6 +197,18 @@ def add_review(request, slug):
                 order__status__in=["confirmed", "processing", "shipped", "out_for_delivery", "delivered"],
             ).exists()
             review.save()
+            log_user_activity(
+                "review_submitted",
+                user_id=request.user.id,
+                metadata={
+                    "source": "web",
+                    "product_id": product.pk,
+                    "rating": review.rating,
+                    "verified_purchase": review.is_verified_purchase,
+                },
+                dedupe_key=f"review:{review.pk}:{review.rating}",
+                non_blocking=True,
+            )
             messages.success(request, "Thank you! Your review has been published.")
         else:
             messages.error(request, "Please check your review fields and try again.")

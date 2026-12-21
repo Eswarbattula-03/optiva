@@ -17,6 +17,7 @@ from apps.payments.services import verify_razorpay_signature, verify_webhook_sig
 from apps.products.models import Category, Product, Review
 
 
+@override_settings(MONGODB_URI="", MONGODB_ASYNC_LOGGING=False)
 class OptivaPlatformTests(TestCase):
     def setUp(self):
         self.client = Client()
@@ -356,3 +357,390 @@ class OptivaPlatformTests(TestCase):
             ).status_code,
             200,
         )
+
+    @override_settings(MONGODB_URI="")
+    def test_mongodb_unconfigured_and_healthz(self):
+        from apps.core.mongodb import check_mongo_health, close_mongo_client, is_mongodb_configured
+
+        close_mongo_client()
+        self.assertFalse(is_mongodb_configured())
+        h = check_mongo_health()
+        self.assertFalse(h["configured"])
+        self.assertFalse(h["connected"])
+
+        r = self.client.get("/healthz/")
+        self.assertEqual(r.status_code, 200)
+        data = r.json()
+        self.assertEqual(data["status"], "ok")
+        self.assertEqual(data["database"], "connected")
+        self.assertIn("mongodb", data)
+
+    @override_settings(MONGODB_URI="mongodb+srv://<username>:<password>@<cluster-host>/optiva?retryWrites=true&w=majority")
+    def test_mongodb_placeholder_uri_rejected_safely(self):
+        from apps.core.mongodb import check_mongo_health, is_mongodb_configured
+
+        self.assertFalse(is_mongodb_configured())
+        h = check_mongo_health()
+        self.assertFalse(h["configured"])
+        self.assertFalse(h["connected"])
+        self.assertNotIn("<password>", h["message"])
+
+    def test_mongodb_store_crud_and_failure_isolation(self):
+        from unittest.mock import patch
+
+        from apps.core import mongo_store
+        from apps.core.mongodb import COLL_ACTIVITY_EVENTS
+
+        # 1. Allowlist rejects unknown collections
+        with self.assertRaises(ValueError):
+            mongo_store.insert_document("unauthorized_collection", {"x": 1})
+
+        # 2. In-memory mock collection verifying insert, read, update, delete + timestamps
+        class FakeResult:
+            def __init__(self, **kw):
+                self.__dict__.update(kw)
+
+        class FakeColl:
+            def __init__(self):
+                self.rows = []
+
+            def insert_one(self, doc):
+                doc = dict(doc)
+                doc["_id"] = f"id_{len(self.rows)+1}"
+                self.rows.append(doc)
+                return FakeResult(inserted_id=doc["_id"])
+
+            def find_one(self, query):
+                for r in self.rows:
+                    if all(r.get(k) == v for k, v in query.items()):
+                        return dict(r)
+                return None
+
+            def update_one(self, query, update):
+                for r in self.rows:
+                    if all(r.get(k) == v for k, v in query.items()):
+                        r.update(update.get("$set", {}))
+                        return FakeResult(modified_count=1)
+                return FakeResult(modified_count=0)
+
+            def delete_one(self, query):
+                for idx, r in enumerate(self.rows):
+                    if all(r.get(k) == v for k, v in query.items()):
+                        self.rows.pop(idx)
+                        return FakeResult(deleted_count=1)
+                return FakeResult(deleted_count=0)
+
+        fake = FakeColl()
+        with patch.object(mongo_store, "get_collection", return_value=fake):
+            ins_id = mongo_store.insert_document(
+                COLL_ACTIVITY_EVENTS, {"event_type": "test_event", "user_id": 1}
+            )
+            self.assertEqual(ins_id, "id_1")
+            doc = mongo_store.find_one_document(COLL_ACTIVITY_EVENTS, {"event_type": "test_event"})
+            self.assertIsNotNone(doc)
+            self.assertIn("created_at", doc)
+            self.assertIn("updated_at", doc)
+
+            modified = mongo_store.update_document(
+                COLL_ACTIVITY_EVENTS, {"event_type": "test_event"}, {"status": "updated"}
+            )
+            self.assertEqual(modified, 1)
+            updated = mongo_store.find_one_document(COLL_ACTIVITY_EVENTS, {"event_type": "test_event"})
+            self.assertEqual(updated["status"], "updated")
+
+            deleted = mongo_store.delete_document(COLL_ACTIVITY_EVENTS, {"event_type": "test_event"})
+            self.assertEqual(deleted, 1)
+            self.assertIsNone(mongo_store.find_one_document(COLL_ACTIVITY_EVENTS, {"event_type": "test_event"}))
+
+        # 3. Failure isolation: driver exception never crashes Django callers
+        class BrokenColl:
+            def insert_one(self, doc):
+                raise RuntimeError("Simulated MongoDB outage")
+
+            def find_one(self, query):
+                raise RuntimeError("Simulated MongoDB outage")
+
+        with patch.object(mongo_store, "get_collection", return_value=BrokenColl()):
+            self.assertIsNone(mongo_store.insert_document(COLL_ACTIVITY_EVENTS, {"event_type": "x"}))
+            self.assertIsNone(mongo_store.find_one_document(COLL_ACTIVITY_EVENTS, {"event_type": "x"}))
+
+    @override_settings(MONGODB_URI="mongodb+srv://user:secret_pw_123@example.mongodb.net/optiva?retryWrites=true&w=majority")
+    def test_mongodb_dns_configuration_error_sanitized(self):
+        from unittest.mock import patch
+        from pymongo.errors import ConfigurationError
+
+        from apps.core.mongodb import check_mongo_health, close_mongo_client
+
+        close_mongo_client()
+        with patch(
+            "pymongo.MongoClient",
+            side_effect=ConfigurationError("The DNS operation timed out: secret_pw_123"),
+        ) as mock_client:
+            h = check_mongo_health()
+        # Should have retried once for transient SRV DNS timeout
+        self.assertEqual(mock_client.call_count, 2)
+        self.assertTrue(h["configured"])
+        self.assertFalse(h["connected"])
+        self.assertIn("DNS SRV/TXT", h["message"])
+        self.assertNotIn("secret_pw_123", h["message"])
+        self.assertNotIn("pymongo[srv]", h["message"])
+        close_mongo_client()
+
+    @override_settings(
+        MONGODB_URI="mongodb+srv://u:p@example.mongodb.net/optiva",
+        MONGODB_ASYNC_LOGGING=False,
+    )
+    def test_mongo_store_pii_scrubbing_and_dedupe(self):
+        from unittest.mock import patch
+
+        from apps.core import mongo_store
+        from apps.core.mongodb import (
+            COLL_ACTIVITY_EVENTS,
+            COLL_AI_CONVERSATIONS,
+            COLL_AI_INTERACTIONS,
+            COLL_ANALYTICS_EVENTS,
+        )
+
+        mongo_store.clear_dedupe_cache()
+
+        # 1. PII / secret scrubbing
+        cleaned = mongo_store.sanitize_metadata(
+            {
+                "source": "web",
+                "product_id": 42,
+                "password": "should_be_removed",
+                "token": "tok_abc",
+                "api_key": "key_xyz",
+                "email": "user@example.com",
+                "phone": "+919999999999",
+                "shipping_address": "123 Secret St",
+                "card_number": "4111-1111",
+                "cvv": "999",
+                "razorpay_signature": "sig_123",
+                "session_key": "dj_sess_123",
+            }
+        )
+        self.assertEqual(cleaned, {"source": "web", "product_id": 42})
+
+        # 2. In-memory multi-collection store supporting upsert=True + $setOnInsert
+        class FakeRes:
+            def __init__(self, upserted_id=None, inserted_id=None, modified_count=0):
+                self.upserted_id = upserted_id
+                self.inserted_id = inserted_id
+                self.modified_count = modified_count
+
+        class FakeStoreColl:
+            def __init__(self):
+                self.rows = []
+
+            def insert_one(self, doc):
+                d = dict(doc)
+                d["_id"] = f"id_{len(self.rows)+1}"
+                self.rows.append(d)
+                return FakeRes(inserted_id=d["_id"])
+
+            def find_one(self, query):
+                for r in self.rows:
+                    if all(r.get(k) == v for k, v in query.items()):
+                        return dict(r)
+                return None
+
+            def update_one(self, query, update, upsert=False):
+                for r in self.rows:
+                    if all(r.get(k) == v for k, v in query.items()):
+                        if "$set" in update:
+                            r.update(update["$set"])
+                            return FakeRes(modified_count=1)
+                        return FakeRes(modified_count=0)
+                if upsert:
+                    d = {}
+                    d.update(update.get("$setOnInsert", {}))
+                    d.update(update.get("$set", {}))
+                    d["_id"] = f"id_{len(self.rows)+1}"
+                    self.rows.append(d)
+                    return FakeRes(upserted_id=d["_id"])
+                return FakeRes(modified_count=0)
+
+        stores = {name: FakeStoreColl() for name in mongo_store.ALLOWED_COLLECTIONS}
+        with patch.object(mongo_store, "get_collection", side_effect=lambda name: stores[name]):
+            # Upsert conversation twice with same session_id -> exactly 1 doc
+            c1 = mongo_store.log_ai_conversation("sess-abc", 1, "First title", {"source": "web"})
+            c2 = mongo_store.log_ai_conversation("sess-abc", 1, "Updated title", {"source": "web"})
+            self.assertEqual(c1, c2)
+            self.assertEqual(len(stores[COLL_AI_CONVERSATIONS].rows), 1)
+            self.assertEqual(stores[COLL_AI_CONVERSATIONS].rows[0]["title"], "Updated title")
+
+            # Dedupe key prevents duplicate interactions
+            i1 = mongo_store.log_ai_interaction("sess-abc", 1, "user", "Hi", dedupe_key="k1")
+            i2 = mongo_store.log_ai_interaction("sess-abc", 1, "user", "Hi", dedupe_key="k1")
+            self.assertEqual(i1, i2)
+            self.assertEqual(len(stores[COLL_AI_INTERACTIONS].rows), 1)
+
+            # In-process TTL dedupe suppresses rapid duplicate activity & analytics events
+            a1 = mongo_store.log_user_activity("user_login", 1, {"source": "web", "password": "secret"})
+            a2 = mongo_store.log_user_activity("user_login", 1, {"source": "web", "password": "secret"})
+            self.assertIsNotNone(a1)
+            self.assertIsNone(a2)
+            self.assertEqual(len(stores[COLL_ACTIVITY_EVENTS].rows), 1)
+            self.assertNotIn("password", stores[COLL_ACTIVITY_EVENTS].rows[0]["metadata"])
+
+            n1 = mongo_store.log_analytics_event("purchase", "/orders/", 1, {"order_number": "OPT-1"}, dedupe_key="purchase:OPT-1")
+            n2 = mongo_store.log_analytics_event("purchase", "/payments/", 1, {"order_number": "OPT-1"}, dedupe_key="purchase:OPT-1")
+            self.assertEqual(n1, n2)
+            self.assertEqual(len(stores[COLL_ANALYTICS_EVENTS].rows), 1)
+
+        mongo_store.clear_dedupe_cache()
+
+    @override_settings(
+        MONGODB_URI="mongodb+srv://u:p@example.mongodb.net/optiva",
+        MONGODB_ASYNC_LOGGING=False,
+    )
+    def test_phase2_application_hooks_and_outage_isolation(self):
+        from unittest.mock import patch
+
+        from apps.core import mongo_store
+        from apps.core.mongodb import (
+            COLL_ACTIVITY_EVENTS,
+            COLL_AI_CONVERSATIONS,
+            COLL_AI_INTERACTIONS,
+            COLL_ANALYTICS_EVENTS,
+        )
+
+        mongo_store.clear_dedupe_cache()
+        captured = {name: [] for name in mongo_store.ALLOWED_COLLECTIONS}
+
+        class CapRes:
+            def __init__(self, idx):
+                self.inserted_id = idx
+                self.upserted_id = idx
+
+        class CapColl:
+            def __init__(self, name):
+                self.name = name
+
+            def insert_one(self, doc):
+                captured[self.name].append(dict(doc))
+                return CapRes(f"id_{len(captured[self.name])}")
+
+            def find_one(self, query):
+                for r in captured[self.name]:
+                    if all(r.get(k) == v for k, v in query.items()):
+                        return dict(r)
+                return None
+
+            def update_one(self, query, update, upsert=False):
+                for r in captured[self.name]:
+                    if all(r.get(k) == v for k, v in query.items()):
+                        if "$set" in update:
+                            r.update(update["$set"])
+                        return CapRes(None)
+                if upsert:
+                    d = {}
+                    d.update(update.get("$setOnInsert", {}))
+                    d.update(update.get("$set", {}))
+                    captured[self.name].append(d)
+                    return CapRes(f"id_{len(captured[self.name])}")
+                return CapRes(None)
+
+        cap_colls = {name: CapColl(name) for name in mongo_store.ALLOWED_COLLECTIONS}
+        with patch.object(mongo_store, "get_collection", side_effect=lambda n: cap_colls[n]):
+            # Web AI chat + reset
+            r_ai = self.client.post(
+                "/api/assistant/chat/",
+                data=json.dumps({"message": "Recommend a flagship headset"}),
+                content_type="application/json",
+            )
+            self.assertEqual(r_ai.status_code, 200)
+            ai_data = r_ai.json()
+            self.assertEqual(
+                set(ai_data.keys()),
+                {"ok", "conversation_id", "reply", "provider", "suggested_products"},
+            )
+            r_rst = self.client.post("/api/assistant/reset/")
+            self.assertEqual(r_rst.status_code, 200)
+            self.assertEqual(r_rst.json(), {"ok": True})
+
+            # Mobile AI chat (exact existing response keys preserved)
+            r_mob_ai = self.client.post(
+                "/api/mobile/assistant/chat/",
+                data=json.dumps({"message": "Compare audio"}),
+                content_type="application/json",
+            )
+            self.assertEqual(r_mob_ai.status_code, 200)
+            self.assertEqual(
+                set(r_mob_ai.json().keys()),
+                {"ok", "reply", "provider", "suggested_products"},
+            )
+
+            # Mobile login + product browse + cart + wishlist + COD checkout
+            r_login = self.client.post(
+                "/api/mobile/auth/login/",
+                data=json.dumps({"username": "buyer1", "password": "StrongPassword@123"}),
+                content_type="application/json",
+            )
+            self.assertEqual(r_login.status_code, 200)
+            token = r_login.json()["token"]
+            auth = {"HTTP_AUTHORIZATION": f"Token {token}"}
+
+            self.client.force_login(self.customer)
+            self.assertEqual(self.client.get(reverse("products:list") + "?q=Vision").status_code, 200)
+            self.assertEqual(self.client.get(self.product.get_absolute_url()).status_code, 200)
+            self.client.post(reverse("cart:add", kwargs={"product_id": self.product.id}), {"quantity": 1})
+            self.client.post(reverse("cart:toggle_wishlist", kwargs={"product_id": self.product.id}))
+            self.client.post(
+                "/api/mobile/cart/",
+                data=json.dumps({"action": "add", "product_id": self.product.id, "quantity": 1}),
+                content_type="application/json",
+                **auth,
+            )
+            r_co = self.client.post(
+                "/api/mobile/checkout/",
+                data=json.dumps({"payment_method": "cod"}),
+                content_type="application/json",
+                **auth,
+            )
+            self.assertEqual(r_co.status_code, 200)
+            self.client.get(reverse("accounts:logout"))
+
+        # Confirm all 4 collections received real app events
+        self.assertGreaterEqual(len(captured[COLL_AI_CONVERSATIONS]), 2)
+        self.assertGreaterEqual(len(captured[COLL_AI_INTERACTIONS]), 4)
+        act_types = {d["event_type"] for d in captured[COLL_ACTIVITY_EVENTS]}
+        self.assertTrue({"ai_conversation_reset", "user_login", "add_to_cart", "wishlist_added", "order_placed", "user_logout"}.issubset(act_types))
+        an_types = {d["event_type"] for d in captured[COLL_ANALYTICS_EVENTS]}
+        self.assertTrue({"ai_query", "page_view", "search", "product_view", "add_to_cart", "purchase"}.issubset(an_types))
+
+        # Verify no passwords, tokens, emails, phones, or session_keys leaked anywhere
+        serialized_all = json.dumps(captured, default=str).lower()
+        for forbidden in ("strongpassword@123", token.lower(), "buyer1@optiva.tech", "session_key"):
+            self.assertNotIn(forbidden, serialized_all)
+
+        # Outage isolation: even when MongoDB raises RuntimeError, app endpoints still succeed
+        mongo_store.clear_dedupe_cache()
+        class DeadColl:
+            def insert_one(self, doc):
+                raise RuntimeError("Atlas unreachable")
+            def update_one(self, q, u, upsert=False):
+                raise RuntimeError("Atlas unreachable")
+            def find_one(self, q):
+                raise RuntimeError("Atlas unreachable")
+
+        with patch.object(mongo_store, "get_collection", return_value=DeadColl()):
+            self.assertEqual(self.client.get(reverse("products:list")).status_code, 200)
+            self.assertEqual(
+                self.client.post(
+                    "/api/assistant/chat/",
+                    data=json.dumps({"message": "Still works?"}),
+                    content_type="application/json",
+                ).status_code,
+                200,
+            )
+            self.assertEqual(
+                self.client.post(
+                    "/api/mobile/auth/login/",
+                    data=json.dumps({"username": "buyer1", "password": "StrongPassword@123"}),
+                    content_type="application/json",
+                ).status_code,
+                200,
+            )
+        mongo_store.clear_dedupe_cache()

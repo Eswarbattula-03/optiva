@@ -10,6 +10,11 @@ mysqlclient>=2.2
 psycopg[binary]>=3.2
 dj-database-url>=2.2
 
+# MongoDB Atlas (separate document store for AI conversations, events & analytics)
+pymongo>=4.9
+dnspython>=2.7
+certifi>=2024.0
+
 # Optional cloud object storage (uncomment when STORAGE_BACKEND=cloudinary or s3)
 # cloudinary>=1.41
 # django-cloudinary-storage>=0.3

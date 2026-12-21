@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Order History — OPTIVA{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+      <div class="optiva-eyebrow">PURCHASE HISTORY</div>
+      <h1 class="display-6 fw-bold text-white mb-0">Your Orders</h1>
+    </div>
+    <a href="{% url 'accounts:profile' %}" class="btn-optiva-ghost btn-optiva-sm">Back to Account</a>
+  </div>
+  {% if orders %}
+  <div class="optiva-glass p-3 overflow-auto">
+    <table class="optiva-table">
+      <thead><tr><th>Order #</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td class="text-white fw-semibold">{{ o.order_number }}</td>
+          <td>{{ o.created_at|date:"M d, Y" }}</td>
+          <td>{{ o.items.count }} item{{ o.items.count|pluralize }}</td>
+          <td class="text-white">{{ o.total_amount|inr }}</td>
+          <td><span class="small text-secondary">{{ o.get_payment_status_display }}</span></td>
+          <td><span class="optiva-chip optiva-chip-dark">{{ o.get_status_display }}</span></td>
+          <td class="text-end">
+            <a href="{% url 'orders:tracking' %}?order_number={{ o.order_number }}" class="small text-info me-3">Track</a>
+            <a href="{% url 'orders:invoice' o.order_number %}" class="small text-silver">Invoice</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="optiva-glass p-5 text-center text-secondary">No past orders yet. <a href="{% url 'products:list' %}" class="text-info">Start shopping</a>.</div>
+  {% endif %}
+</section>
+{% endblock %}

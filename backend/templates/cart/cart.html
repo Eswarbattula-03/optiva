@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Shopping Bag — OPTIVA{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+      <div class="optiva-eyebrow"><i class="bi bi-bag"></i> SHOPPING BAG</div>
+      <h1 class="display-5 fw-bold optiva-gradient-text mb-0">Your OPTIVA Bag</h1>
+    </div>
+    <a href="{% url 'products:list' %}" class="btn-optiva-ghost btn-optiva-sm">Continue Shopping</a>
+  </div>
+
+  {% if items %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% for item in items %}
+      <div class="optiva-glass p-3 p-md-4 mb-3">
+        <div class="row align-items-center g-3">
+          <div class="col-3 col-sm-2">
+            {% with img=item.product.primary_image %}
+            {% if img %}<img src="{{ img.image.url }}" class="w-100 rounded-3" style="aspect-ratio:4/3;object-fit:cover;" alt="{{ item.product.name }}">{% endif %}
+            {% endwith %}
+          </div>
+          <div class="col-9 col-sm-5">
+            <a href="{{ item.product.get_absolute_url }}" class="fw-semibold text-white d-block">{{ item.product.name }}</a>
+            <div class="small text-muted">{{ item.product.category.name }}{% if item.selected_finish %} • {{ item.selected_finish }}{% endif %}</div>
+            <div class="small text-info mt-1">{{ item.product.price|inr }} each</div>
+          </div>
+          <div class="col-6 col-sm-3">
+            <form action="{% url 'cart:update_item' item.id %}" method="post" class="d-flex gap-2">
+              {% csrf_token %}
+              <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock|default:1 }}" class="optiva-input py-1 px-2 text-center" style="max-width:70px;">
+              <button type="submit" class="btn-optiva-ghost btn-optiva-sm py-1 px-2"><i class="bi bi-arrow-repeat"></i></button>
+            </form>
+          </div>
+          <div class="col-6 col-sm-2 text-end">
+            <div class="fw-bold text-white mb-1">{{ item.line_total|inr }}</div>
+            <form action="{% url 'cart:remove_item' item.id %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-link text-danger p-0 small text-decoration-none"><i class="bi bi-trash3"></i> Remove</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="col-lg-4">
+      <div class="optiva-glass p-4 position-sticky" style="top:90px;">
+        <h5 class="fw-bold text-white mb-3">Order Summary</h5>
+
+        <!-- Coupon Form -->
+        {% if cart.coupon %}
+        <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25 mb-3 small">
+          <span class="text-success"><i class="bi bi-ticket-perforated me-1"></i><strong>{{ cart.coupon.code }}</strong> applied</span>
+          <form action="{% url 'cart:remove_coupon' %}" method="post">{% csrf_token %}<button type="submit" class="btn btn-link text-danger p-0 small">Remove</button></form>
+        </div>
+        {% else %}
+        <form action="{% url 'cart:apply_coupon' %}" method="post" class="d-flex gap-2 mb-3">
+          {% csrf_token %}
+          <input type="text" name="code" class="optiva-input py-2" placeholder="Promo code (e.g. OPTIVA10)">
+          <button type="submit" class="btn-optiva-ghost btn-optiva-sm flex-shrink-0">Apply</button>
+        </form>
+        {% endif %}
+
+        <div class="d-flex justify-content-between small text-secondary mb-2"><span>Subtotal</span><span class="text-white">{{ cart.subtotal|inr }}</span></div>
+        {% if cart.discount_amount > 0 %}
+        <div class="d-flex justify-content-between small text-success mb-2"><span>Discount</span><span>-{{ cart.discount_amount|inr }}</span></div>
+        {% endif %}
+        <div class="d-flex justify-content-between small text-secondary mb-2"><span>Shipping</span><span class="text-white">{% if cart.shipping_amount == 0 %}FREE{% else %}{{ cart.shipping_amount|inr }}{% endif %}</span></div>
+        <div class="d-flex justify-content-between small text-muted mb-3"><span>GST Included (18%)</span><span>{{ cart.tax_amount|inr }}</span></div>
+        <hr class="border-secondary border-opacity-25">
+        <div class="d-flex justify-content-between align-items-baseline mb-4">
+          <span class="fw-semibold text-white">Total</span>
+          <span class="fs-4 fw-bold text-white">{{ cart.grand_total|inr }}</span>
+        </div>
+        <a href="{% url 'orders:checkout' %}" class="btn-optiva w-100">Proceed to Checkout <i class="bi bi-arrow-right"></i></a>
+
+        {% if active_coupons %}
+        <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 small">
+          <div class="text-muted mb-2">Available Offers:</div>
+          {% for c in active_coupons %}
+          <div class="mb-1 text-silver"><code class="text-info">{{ c.code }}</code> — {{ c.description }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="optiva-glass p-5 text-center">
+    <i class="bi bi-bag fs-1 text-muted mb-3 d-block"></i>
+    <h3 class="text-white mb-2">Your bag is empty.</h3>
+    <p class="text-secondary small mb-4">Discover our flagship spatial headsets, smart glasses, and neural audio.</p>
+    <a href="{% url 'products:list' %}" class="btn-optiva">Explore Devices</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

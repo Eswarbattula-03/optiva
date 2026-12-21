@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Payment Failed — OPTIVA{% endblock %}
+{% block content %}
+<section class="container py-5 text-center" style="max-width:580px;">
+  <div class="optiva-glass-lg p-5">
+    <i class="bi bi-exclamation-octagon-fill text-danger" style="font-size:3.5rem;"></i>
+    <h2 class="fw-bold text-white mt-3 mb-2">Payment Could Not Be Completed</h2>
+    <p class="text-secondary small mb-4">Order <strong class="text-white">{{ order.order_number }}</strong> ({{ order.total_amount|inr }}) is saved. You can retry Razorpay payment or switch to Cash on Delivery.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a href="{% url 'payments:razorpay_checkout' order.order_number %}" class="btn-optiva">Retry Payment</a>
+      <form action="{% url 'payments:switch_cod' order.order_number %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn-optiva-ghost">Switch to Cash on Delivery</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

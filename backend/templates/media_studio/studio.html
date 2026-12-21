@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Media Studio — OPTIVA Admin{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "includes/admin_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <div class="optiva-eyebrow mb-1">MEDIA MANAGEMENT</div>
+      <h1 class="h2 fw-bold text-white mb-4">OPTIVA Media Studio</h1>
+
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="optiva-stat"><div class="small text-muted">Images</div><div class="optiva-stat-value fs-4">{{ total_images }}</div></div></div>
+        <div class="col-6 col-md-3"><div class="optiva-stat"><div class="small text-muted">Videos</div><div class="optiva-stat-value fs-4">{{ total_videos }}</div></div></div>
+        <div class="col-6 col-md-3"><div class="optiva-stat"><div class="small text-muted">3D Models</div><div class="optiva-stat-value fs-4 text-info">{{ total_models }}</div></div></div>
+        <div class="col-6 col-md-3"><div class="optiva-stat"><div class="small text-muted">360° Frames</div><div class="optiva-stat-value fs-4">{{ total_frames }}</div></div></div>
+      </div>
+
+      <!-- Homepage Banner / Video Uploader -->
+      <div class="optiva-glass p-4 mb-4">
+        <h5 class="fw-bold text-white mb-3">Upload Website Banner / Homepage Hero Video</h5>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="upload_banner">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="optiva-label">Title</label><input type="text" name="title" class="optiva-input" placeholder="Reality, Redefined." required></div>
+            <div class="col-md-6"><label class="optiva-label">Placement</label><select name="placement" class="optiva-input">{% for v, l in placement_choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+            <div class="col-md-6"><label class="optiva-label">Banner Image (JPG/PNG/WEBP)</label><input type="file" name="image" accept="image/*" class="optiva-input"></div>
+            <div class="col-md-6"><label class="optiva-label">Hero Video (MP4/WebM)</label><input type="file" name="video" accept="video/mp4,video/webm" class="optiva-input"></div>
+            <div class="col-12"><label class="optiva-label">Subtitle</label><input type="text" name="subtitle" class="optiva-input" placeholder="Supporting headline"></div>
+          </div>
+          <button type="submit" class="btn-optiva btn-optiva-sm mt-3"><i class="bi bi-cloud-upload"></i> Upload Banner</button>
+        </form>
+
+        <div class="row g-3 mt-3">
+          {% for b in banners %}
+          <div class="col-md-4">
+            <div class="p-2 rounded-3 border border-secondary border-opacity-25">
+              {% if b.image %}<img src="{{ b.image.url }}" class="w-100 rounded-2 mb-2" style="height:100px;object-fit:cover;">{% endif %}
+              <div class="small fw-semibold text-white text-truncate">{{ b.title }}</div>
+              <div class="d-flex justify-content-between align-items-center mt-1">
+                <span class="text-muted" style="font-size:0.7rem;">{{ b.get_placement_display }}</span>
+                <form action="{% url 'media_studio:delete_banner' b.id %}" method="post">{% csrf_token %}<button class="btn btn-link text-danger p-0 small">Delete</button></form>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Product Media Directory -->
+      <div class="optiva-glass p-4">
+        <h5 class="fw-bold text-white mb-3">Product Galleries, Videos &amp; 3D Models</h5>
+        <div class="row g-3">
+          {% for p in products %}
+          <div class="col-md-6">
+            <div class="p-3 rounded-4 border border-secondary border-opacity-25 d-flex gap-3 align-items-center">
+              {% with img=p.primary_image %}
+              {% if img %}<img src="{{ img.image.url }}" class="rounded-3" style="width:72px;height:56px;object-fit:cover;">{% endif %}
+              {% endwith %}
+              <div class="flex-grow-1 min-w-0">
+                <div class="fw-semibold text-white text-truncate">{{ p.name }}</div>
+                <div class="small text-muted">{{ p.images.count }} img • {{ p.videos.count }} vid • {{ p.models_3d.count }} 3D • {{ p.frames_360.count }} 360°</div>
+              </div>
+              <a href="{% url 'media_studio:product_media' p.id %}" class="btn-optiva btn-optiva-sm">Manage</a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

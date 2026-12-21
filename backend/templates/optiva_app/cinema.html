@@ -1,0 +1,59 @@
+{% extends "optiva_app/base_app.html" %}
+{% load static %}
+{% block title %}Virtual Cinema — OPTIVA App{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+  <div>
+    <h1 class="h2 fw-semibold mb-1">Virtual Cinema</h1>
+    <p class="small mb-0" style="color:var(--app-text-secondary);">Uninterrupted screening room for OPTIVA films and hardware demonstrations.</p>
+  </div>
+  <button type="button" class="os-btn-ghost os-btn-sm" id="theater-dim-btn"><i class="bi bi-lightbulb-off"></i> Dim Room</button>
+</div>
+
+<div class="cinema-theater mb-4" id="cinema-theater">
+  {% if hero_banner and hero_banner.video %}
+  <video id="theater-video" controls playsinline class="w-100 d-block" style="max-height:70vh;background:#000;" poster="{% static 'images/cinema/hero_dark.webp' %}">
+    <source src="{{ hero_banner.video.url }}" type="video/mp4">
+  </video>
+  {% else %}
+  <div class="p-5 text-center text-secondary">Upload a video in Media Studio to screen it here.</div>
+  {% endif %}
+  <div class="p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+    <div>
+      <div class="small text-uppercase" style="letter-spacing:0.16em;color:#a1a1aa;font-size:0.66rem;">Now Playing</div>
+      <div class="h5 fw-medium mb-0 text-white">OPTIVA — Experience Beyond Reality</div>
+    </div>
+    <span class="small" style="color:#a1a1aa;">Widescreen Theater</span>
+  </div>
+</div>
+
+{% if product_videos %}
+<h6 class="fw-medium mb-3">Library</h6>
+<div class="row g-3">
+  {% for v in product_videos %}
+  <div class="col-md-6 col-lg-4">
+    <div class="os-card h-100">
+      <div class="fw-medium small mb-1">{{ v.title }}</div>
+      <div class="small mb-3" style="color:var(--app-text-muted);">{{ v.product.name }}</div>
+      {% if v.video_file %}
+      <video controls class="w-100 rounded-3" style="background:#000;"><source src="{{ v.video_file.url }}" type="video/mp4"></video>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("theater-dim-btn");
+  const th = document.getElementById("cinema-theater");
+  if (btn && th) {
+    btn.addEventListener("click", () => {
+      th.classList.toggle("dimmed");
+      btn.innerHTML = th.classList.contains("dimmed") ? '<i class="bi bi-lightbulb"></i> Lights On' : '<i class="bi bi-lightbulb-off"></i> Dim Room';
+    });
+  }
+});
+</script>
+{% endblock %}

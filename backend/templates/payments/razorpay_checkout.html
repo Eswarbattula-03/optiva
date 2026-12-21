@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Razorpay Checkout — {{ order.order_number }}{% endblock %}
+{% block content %}
+<section class="container py-5" style="max-width:600px;">
+  <div class="optiva-glass-lg p-4 p-md-5 text-center">
+    <div class="optiva-eyebrow justify-content-center"><i class="bi bi-shield-lock"></i> RAZORPAY SECURE</div>
+    <h2 class="fw-bold text-white mb-2">Complete Payment</h2>
+    <p class="small text-secondary mb-4">Order <strong class="text-white">{{ order.order_number }}</strong> • Amount Due</p>
+    <div class="display-5 fw-bold text-info mb-4">{{ order.total_amount|inr }}</div>
+
+    {% if is_configured %}
+    <button id="rzp-pay-btn" class="btn-optiva w-100 mb-3">
+      <i class="bi bi-credit-card"></i> Pay Now with Razorpay
+    </button>
+    <form id="rzp-verify-form" action="{% url 'payments:verify' order.order_number %}" method="post" class="d-none">
+      {% csrf_token %}
+      <input type="hidden" name="razorpay_order_id" id="rzp_order_id">
+      <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id">
+      <input type="hidden" name="razorpay_signature" id="rzp_signature">
+    </form>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+      document.getElementById("rzp-pay-btn").addEventListener("click", function () {
+        const rzp = new Razorpay({
+          key: "{{ razorpay_key_id }}",
+          amount: "{{ amount_paise }}",
+          currency: "INR",
+          name: "OPTIVA TECHNOLOGIES",
+          description: "Order {{ order.order_number }}",
+          order_id: "{{ razorpay_order_id }}",
+          prefill: { name: "{{ order.full_name|escapejs }}", email: "{{ order.email|escapejs }}", contact: "{{ order.phone|escapejs }}" },
+          theme: { color: "#0a84ff" },
+          handler: function (res) {
+            document.getElementById("rzp_order_id").value = res.razorpay_order_id;
+            document.getElementById("rzp_payment_id").value = res.razorpay_payment_id;
+            document.getElementById("rzp_signature").value = res.razorpay_signature;
+            document.getElementById("rzp-verify-form").submit();
+          }
+        });
+        rzp.open();
+      });
+    </script>
+    {% else %}
+    <div class="alert alert-warning bg-warning bg-opacity-10 border-warning border-opacity-25 text-warning small text-start mb-4">
+      <i class="bi bi-info-circle me-1"></i>
+      <strong>Razorpay API keys are not configured yet.</strong><br>
+      To activate live UPI / Card / NetBanking payments, add <code>RAZORPAY_KEY_ID</code>, <code>RAZORPAY_KEY_SECRET</code>, and <code>RAZORPAY_WEBHOOK_SECRET</code> to your <code>.env</code> file.
+      Or confirm this order immediately with <strong>Cash on Delivery</strong> below.
+    </div>
+    {% endif %}
+
+    <form action="{% url 'payments:switch_cod' order.order_number %}" method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn-optiva-ghost w-100">Confirm with Cash on Delivery Instead</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

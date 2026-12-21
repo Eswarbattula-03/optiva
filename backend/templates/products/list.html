@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Products — OPTIVA TECHNOLOGIES{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+    <div>
+      <div class="optiva-eyebrow"><i class="bi bi-bag"></i> OPTIVA STORE</div>
+      <h1 class="display-5 fw-bold optiva-gradient-text mb-1">
+        {% if active_category %}{{ active_category.name }}{% else %}All OPTIVA Devices{% endif %}
+      </h1>
+      <p class="text-secondary small mb-0">{{ page_obj.paginator.count }} precision-engineered product{{ page_obj.paginator.count|pluralize }}</p>
+    </div>
+    {% if compare_ids %}
+    <a href="{% url 'products:compare' %}" class="btn-optiva-ghost btn-optiva-sm">
+      <i class="bi bi-layout-split"></i> Compare ({{ compare_ids|length }})
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="row g-4">
+    <!-- Filter Sidebar -->
+    <div class="col-lg-3">
+      <form method="get" class="optiva-glass p-4 position-sticky" style="top:90px;">
+        <h6 class="text-white text-uppercase small fw-bold mb-3" style="letter-spacing:0.12em;">Filter &amp; Search</h6>
+
+        <div class="mb-3">
+          <label class="optiva-label">Search</label>
+          <input type="text" name="q" value="{{ filters.q }}" class="optiva-input" placeholder="Vision, Aero, OLED...">
+        </div>
+
+        <div class="mb-3">
+          <label class="optiva-label">Category</label>
+          <select name="category" class="optiva-input">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>{{ cat.name }} ({{ cat.active_count }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="optiva-label">Min ₹</label>
+            <input type="number" name="min_price" value="{{ filters.min_price }}" class="optiva-input" placeholder="0">
+          </div>
+          <div class="col-6">
+            <label class="optiva-label">Max ₹</label>
+            <input type="number" name="max_price" value="{{ filters.max_price }}" class="optiva-input" placeholder="300000">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="optiva-label">Sort By</label>
+          <select name="sort" class="optiva-input">
+            <option value="featured" {% if filters.sort == "featured" %}selected{% endif %}>Featured</option>
+            <option value="price_asc" {% if filters.sort == "price_asc" %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if filters.sort == "price_desc" %}selected{% endif %}>Price: High to Low</option>
+            <option value="newest" {% if filters.sort == "newest" %}selected{% endif %}>Newest Releases</option>
+            <option value="popular" {% if filters.sort == "popular" %}selected{% endif %}>Best Sellers</option>
+            <option value="rating" {% if filters.sort == "rating" %}selected{% endif %}>Highest Rated</option>
+          </select>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="fStock" {% if filters.in_stock == "1" %}checked{% endif %}>
+          <label class="form-check-label small text-silver" for="fStock">In Stock Only</label>
+        </div>
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" name="has_3d" value="1" id="f3d" {% if filters.has_3d == "1" %}checked{% endif %}>
+          <label class="form-check-label small text-silver" for="f3d">Has Custom 3D GLB</label>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn-optiva btn-optiva-sm">Apply Filters</button>
+          <a href="{% url 'products:list' %}" class="btn-optiva-ghost btn-optiva-sm">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="col-lg-9">
+      {% if products %}
+      <div class="row g-4">
+        {% for product in products %}
+        <div class="col-md-6 col-xl-4">
+          {% include "includes/product_card.html" with product=product %}
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_other_pages %}
+      <nav class="mt-5 d-flex justify-content-center gap-2">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&category={{ filters.category }}&sort={{ filters.sort }}" class="btn-optiva-ghost btn-optiva-sm">Previous</a>
+        {% endif %}
+        <span class="btn-optiva-ghost btn-optiva-sm disabled">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&category={{ filters.category }}&sort={{ filters.sort }}" class="btn-optiva-ghost btn-optiva-sm">Next</a>
+        {% endif %}
+      </nav>
+      {% endif %}
+      {% else %}
+      <div class="optiva-glass p-5 text-center">
+        <i class="bi bi-search fs-1 text-muted mb-3 d-block"></i>
+        <h4 class="text-white mb-2">No devices match your filters.</h4>
+        <p class="text-secondary small mb-4">Try clearing a filter or ask OPTIVA AI for a tailored recommendation.</p>
+        <div class="d-flex justify-content-center gap-2">
+          <a href="{% url 'products:list' %}" class="btn-optiva-ghost btn-optiva-sm">Clear Filters</a>
+          <a href="{% url 'assistant:home' %}" class="btn-optiva btn-optiva-sm">Ask OPTIVA AI</a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

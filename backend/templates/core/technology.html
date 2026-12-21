@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Technology — OPTIVA TECHNOLOGIES{% endblock %}
+{% block content %}
+<section class="cinema-opening" style="min-height:80vh;">
+  <div class="cinema-opening-media">
+    <img src="{% static 'images/cinema/exploded_optics.jpg' %}" alt="OPTIVA Optical Engineering">
+  </div>
+  <div class="cinema-opening-vignette"></div>
+  <div class="cinema-opening-content">
+    <div class="optiva-eyebrow justify-content-center">OPTIVA ARCHITECTURE</div>
+    <h1 class="optiva-mega-title optiva-gradient-text mb-3">Built from Physics.</h1>
+    <p class="optiva-lead mx-auto" style="max-width:640px;color:#d2d2d7;">Custom sapphire micro-OLED optics paired with our dual-chip Neural Core N2 + R1 silicon pipeline.</p>
+  </div>
+</section>
+
+<section class="chapter-light py-5">
+  <div class="container py-5">
+    <div class="row g-4">
+      <div class="col-md-4 reveal-up">
+        <div class="p-5 h-100 rounded-4" style="background:#fff;border:1px solid rgba(0,0,0,0.06);">
+          <div class="optiva-eyebrow optiva-eyebrow-dark">DISPLAY</div>
+          <h3 class="fw-bold mb-3" style="color:#1d1d1f;">23M Micro-OLED Pixels</h3>
+          <p class="small mb-0" style="color:#424245;line-height:1.7;">Two ultra-dense panels pack more resolution than a 4K television for each eye, delivering pitch-black contrast and razor-sharp spatial typography.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal-up">
+        <div class="p-5 h-100 rounded-4" style="background:#fff;border:1px solid rgba(0,0,0,0.06);">
+          <div class="optiva-eyebrow optiva-eyebrow-dark">SILICON</div>
+          <h3 class="fw-bold mb-3" style="color:#1d1d1f;">11ms Photon Pipeline</h3>
+          <p class="small mb-0" style="color:#424245;line-height:1.7;">R1 processes data from 12 spatial cameras, 5 LiDAR sensors, and IR eye trackers in real time so virtual light blends naturally into your room.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal-up">
+        <div class="p-5 h-100 rounded-4" style="background:#fff;border:1px solid rgba(0,0,0,0.06);">
+          <div class="optiva-eyebrow optiva-eyebrow-dark">ALLOY</div>
+          <h3 class="fw-bold mb-3" style="color:#1d1d1f;">Grade-5 Titanium</h3>
+          <p class="small mb-0" style="color:#424245;line-height:1.7;">Machined unibody enclosures dissipate heat quietly through perimeter micro-vents while preserving effortless balance across long studio sessions.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

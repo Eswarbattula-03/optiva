@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Customers — OPTIVA Admin{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "includes/admin_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <h2 class="fw-bold text-white mb-4">Customer Directory</h2>
+      <div class="optiva-glass p-3 overflow-auto">
+        <table class="optiva-table">
+          <thead><tr><th>Customer</th><th>Email</th><th>Role</th><th>Orders</th><th>Lifetime Spend</th><th>Joined</th></tr></thead>
+          <tbody>
+            {% for c in customers %}
+            <tr>
+              <td class="text-white fw-semibold">{{ c.get_full_name|default:c.username }}</td>
+              <td>{{ c.email }}</td>
+              <td><span class="optiva-chip optiva-chip-dark">{{ c.profile.get_role_display|default:"Customer" }}</span></td>
+              <td>{{ c.order_count }}</td>
+              <td class="text-info">{{ c.total_spent|default:0|inr }}</td>
+              <td>{{ c.date_joined|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "optiva_app/base_app.html" %}
+{% block title %}Meetings — OPTIVA App{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+  <div>
+    <h1 class="h2 fw-semibold mb-1">Virtual Meetings</h1>
+    <p class="small mb-0" style="color:var(--app-text-secondary);">Launch crisp studio calls with live camera, audio, and screen sharing.</p>
+  </div>
+</div>
+
+<div class="os-card mb-4">
+  <form method="post" class="row g-2 align-items-end">
+    {% csrf_token %}<input type="hidden" name="action" value="create">
+    <div class="col-md-5"><label class="small mb-1 d-block" style="color:var(--app-text-muted);">Room Title</label><input name="title" class="os-input" placeholder="Design Review" required></div>
+    <div class="col-md-5"><label class="small mb-1 d-block" style="color:var(--app-text-muted);">Agenda (optional)</label><input name="description" class="os-input" placeholder="Optical review & next sprint"></div>
+    <div class="col-md-2"><button type="submit" class="os-btn w-100">Start Room</button></div>
+  </form>
+</div>
+
+<div class="row g-3">
+  {% for r in rooms %}
+  <div class="col-md-6">
+    <div class="os-card h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between mb-2">
+        <span class="os-pill">{{ r.room_code }}</span>
+        <span class="small" style="color:var(--app-text-muted);">{{ r.scheduled_for|date:"M d, H:i" }}</span>
+      </div>
+      <h5 class="fw-medium mb-1">{{ r.title }}</h5>
+      <p class="small flex-grow-1" style="color:var(--app-text-secondary);">{{ r.description|default:"Instant OPTIVA spatial room" }}</p>
+      <div class="d-flex gap-2">
+        <a href="{% url 'optiva_app:meeting_room' r.room_code %}" class="os-btn os-btn-sm">Join Room</a>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="room_id" value="{{ r.id }}">
+          <button type="submit" class="os-btn-ghost os-btn-sm">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

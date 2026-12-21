@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+{% load static optiva_tags %}
+
+{% block title %}OPTIVA — Experience Beyond Reality.{% endblock %}
+
+{% block content %}
+<!-- CONTEXTUAL PRODUCT SUB-NAV -->
+<div class="optiva-subnav">
+  <div class="container optiva-subnav-inner">
+    <div class="optiva-subnav-title">Vision One Pro</div>
+    <div class="optiva-subnav-links">
+      <a href="#opening">Overview</a>
+      <a href="#design">Design</a>
+      <a href="#cinema-seq-section">Optics</a>
+      <a href="#space">Spatial Canvas</a>
+      <a href="#anatomy">Engineering</a>
+      <a href="#lineup">Products</a>
+    </div>
+    <a href="{% if flagship %}{{ flagship.get_absolute_url }}{% else %}{% url 'products:list' %}{% endif %}" class="btn-optiva-white btn-optiva-sm">Buy</a>
+  </div>
+</div>
+
+<!-- 1. HERO EXPERIENCE — Official OPTIVA Cinematic Brand Film -->
+<section class="cinema-opening" id="opening" style="min-height:calc(100svh - var(--nav-h));">
+  <div class="cinema-opening-media">
+    {% if hero_banner and hero_banner.video %}
+    <video id="optiva-hero-film"
+           autoplay
+           muted
+           loop
+           playsinline
+           preload="auto"
+           poster="{% static 'images/cinema/hero_dark.webp' %}">
+      <source src="{{ hero_banner.video.url }}" type="video/mp4">
+      Your browser does not support HTML5 video playback.
+    </video>
+    {% else %}
+    <picture>
+      <source srcset="{% static 'images/cinema/hero_dark.webp' %}" type="image/webp">
+      <img src="{% static 'images/cinema/hero_dark.jpg' %}" alt="OPTIVA Vision One Pro" fetchpriority="high">
+    </picture>
+    {% endif %}
+  </div>
+  <div class="cinema-opening-scrim-video"></div>
+
+  <div class="container position-relative text-start" style="z-index:4;padding-bottom:1.25rem;">
+    <div style="max-width:620px;">
+      <span class="optiva-eyebrow cinema-opening-kicker mb-2">OPTIVA</span>
+      <h1 class="optiva-mega-title mb-3 cinema-opening-title" style="font-size:clamp(2.15rem,4.8vw,4.25rem);">
+        Experience Beyond Reality.
+      </h1>
+      <div class="d-flex flex-wrap align-items-center gap-2 cinema-opening-actions">
+        <a href="{% if flagship %}{{ flagship.get_absolute_url }}{% else %}{% url 'products:list' %}{% endif %}" class="btn-optiva-white btn-optiva-sm">Explore Vision One Pro</a>
+        <a href="{% url 'products:list' %}" class="btn-optiva-ghost btn-optiva-sm">Shop Collection</a>
+      </div>
+    </div>
+  </div>
+
+  {% if hero_banner and hero_banner.video %}
+  <div class="cinema-film-controls" role="group" aria-label="Brand film controls">
+    <span class="cinema-ctrl-label" id="film-sound-label">Sound Off</span>
+    <button type="button" class="cinema-ctrl-btn" id="film-mute-btn" aria-label="Toggle sound" title="Toggle sound">
+      <i class="bi bi-volume-mute-fill"></i>
+    </button>
+    <button type="button" class="cinema-ctrl-btn" id="film-play-btn" aria-label="Pause film" title="Play or pause">
+      <i class="bi bi-pause-fill"></i>
+    </button>
+    <button type="button" class="cinema-ctrl-btn" id="film-replay-btn" aria-label="Replay film" title="Replay">
+      <i class="bi bi-arrow-counterclockwise"></i>
+    </button>
+  </div>
+  <div class="cinema-film-progress" aria-hidden="true">
+    <div class="cinema-film-progress-fill" id="film-progress-fill"></div>
+  </div>
+  {% endif %}
+</section>
+
+<!-- 2. DESIGN — Pinned Museum-White Studio Chapter -->
+<section class="chapter-light pin-chapter" id="design" data-pin-chapter>
+  <div class="pin-sticky">
+    <picture>
+      <source srcset="{% static 'images/cinema/gallery_white.webp' %}" type="image/webp">
+      <img src="{% static 'images/cinema/gallery_white.jpg' %}" class="pin-bg-img" alt="OPTIVA Vision One Pro Side Profile" loading="lazy">
+    </picture>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(251,251,253,0) 50%,rgba(251,251,253,0.92) 100%);pointer-events:none;z-index:2;"></div>
+
+    <div class="pin-copy-overlay">
+      <div class="pin-step-text">
+        <span class="optiva-eyebrow optiva-eyebrow-dark">Design</span>
+        <h2 class="optiva-chapter-title mb-2" style="color:#1d1d1f;">Precision you can feel.</h2>
+        <p class="optiva-lead mx-auto mb-0" style="color:#515154;max-width:540px;">A continuous curve of machined titanium balanced for hours of effortless wear.</p>
+      </div>
+      <div class="pin-step-text">
+        <span class="optiva-eyebrow optiva-eyebrow-dark">Interaction</span>
+        <h2 class="optiva-chapter-title mb-2" style="color:#1d1d1f;">Eyes. Hands. Voice.</h2>
+        <p class="optiva-lead mx-auto mb-0" style="color:#515154;max-width:540px;">Navigate intuitively without holding a single controller.</p>
+      </div>
+      <div class="pin-step-text">
+        <span class="optiva-eyebrow optiva-eyebrow-dark">Comfort</span>
+        <h2 class="optiva-chapter-title mb-2" style="color:#1d1d1f;">Built to disappear.</h2>
+        <p class="optiva-lead mx-auto mb-0" style="color:#515154;max-width:540px;">Breathable knit acoustics paired with whisper-quiet perimeter cooling.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. SCROLL-CONTROLLED PHOTOGRAPHIC SEQUENCE -->
+<section class="chapter-dark pin-chapter-tall" id="cinema-seq-section">
+  <div class="pin-sticky">
+    <canvas id="cinema-seq-canvas" class="seq-canvas"
+      data-frames='[
+        "{% static "images/cinema/hero_dark.webp" %}",
+        "{% static "images/cinema/gallery_white.webp" %}",
+        "{% static "images/cinema/exploded_optics.webp" %}",
+        "{% static "images/cinema/spatial_room.webp" %}"
+      ]'></canvas>
+
+    <div class="pin-copy-overlay">
+      <div class="position-relative w-100" style="max-width:740px;min-height:140px;">
+        <div data-seq-caption style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:opacity 0.55s ease, transform 0.55s ease;">
+          <span class="optiva-eyebrow">Visor</span>
+          <h2 class="optiva-chapter-title">One continuous sheet of glass.</h2>
+        </div>
+        <div data-seq-caption style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:0;transition:opacity 0.55s ease, transform 0.55s ease;">
+          <span class="optiva-eyebrow">Unibody</span>
+          <h2 class="optiva-chapter-title">Aerospace titanium. Zero excess.</h2>
+        </div>
+        <div data-seq-caption style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:0;transition:opacity 0.55s ease, transform 0.55s ease;">
+          <span class="optiva-eyebrow">Optics</span>
+          <h2 class="optiva-chapter-title">Twenty-three million pixels.</h2>
+        </div>
+        <div data-seq-caption style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:0;transition:opacity 0.55s ease, transform 0.55s ease;">
+          <span class="optiva-eyebrow">Presence</span>
+          <h2 class="optiva-chapter-title">Every room becomes your studio.</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="seq-hud">
+      <span id="seq-hud-label">VISOR</span>
+      <span class="seq-hud-bar"><span id="seq-hud-fill" class="seq-hud-fill"></span></span>
+      <span id="seq-hud-frame">000 / 120</span>
+    </div>
+  </div>
+</section>
+
+<!-- 4. SPATIAL CANVAS — Calm Full-Bleed Architectural Frame -->
+<section class="chapter-dark editorial-frame" id="space">
+  <picture>
+    <source srcset="{% static 'images/cinema/spatial_room.webp' %}" type="image/webp">
+    <img src="{% static 'images/cinema/spatial_room.jpg' %}" data-parallax-y="24" alt="OPTIVA Spatial Living Space" loading="lazy">
+  </picture>
+  <div class="editorial-scrim-dark"></div>
+  <div class="container position-relative" style="z-index:3;">
+    <div class="row align-items-end g-4">
+      <div class="col-lg-7 reveal-up">
+        <span class="optiva-eyebrow">Spatial Computing</span>
+        <h2 class="optiva-chapter-title mb-3">Technology meets imagination.</h2>
+        <p class="optiva-lead mb-0" style="color:#d4d4d8;max-width:560px;">Work on an expansive canvas, review full-scale 3D architecture, or step inside cinema — anchored naturally inside your physical lighting.</p>
+      </div>
+      <div class="col-lg-5 reveal-up text-lg-end">
+        <div class="d-inline-flex gap-5 text-start border-top border-secondary border-opacity-25 pt-3">
+          <div><div class="fs-3 fw-medium text-white">11 ms</div><div class="small" style="color:#a1a1aa;">Photon latency</div></div>
+          <div><div class="fs-3 fw-medium text-white">120 Hz</div><div class="small" style="color:#a1a1aa;">Refresh rate</div></div>
+          <div><div class="fs-3 fw-medium text-white">98%</div><div class="small" style="color:#a1a1aa;">DCI-P3 color</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. OPTICAL ENGINEERING — Exploded Anatomy -->
+<section class="chapter-obsidian py-5" id="anatomy">
+  <div class="container py-5">
+    <div class="text-center mb-5 reveal-up">
+      <span class="optiva-eyebrow">Engineering</span>
+      <h2 class="optiva-chapter-title mb-3">Designed from the inside out.</h2>
+      <p class="optiva-lead mx-auto" style="color:#a1a1aa;max-width:540px;">Select any numbered marker to inspect each precision layer.</p>
+    </div>
+
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8 reveal-up">
+        <div class="anatomy-stage">
+          <picture>
+            <source srcset="{% static 'images/cinema/exploded_optics.webp' %}" type="image/webp">
+            <img src="{% static 'images/cinema/exploded_optics.jpg' %}" class="w-100" alt="Exploded OPTIVA Optics" style="aspect-ratio:16/9;object-fit:cover;" loading="lazy">
+          </picture>
+          <button type="button" class="anatomy-pin active" style="left:16%;top:50%;" data-title="Laminated Sapphire Visor" data-stat="Curved Optical Glass" data-desc="Single-piece obsidian glass shields twelve outward cameras while preserving distortion-free passthrough.">1</button>
+          <button type="button" class="anatomy-pin" style="left:33%;top:48%;" data-title="Grade-5 Titanium Frame" data-stat="CNC Unibody" data-desc="Milled from solid aerospace alloy for structural rigidity and balanced thermal dissipation.">2</button>
+          <button type="button" class="anatomy-pin" style="left:50%;top:52%;" data-title="Pancake Micro-OLED Optics" data-stat="23 Million Pixels" data-desc="Custom three-element optics fold light for razor-sharp 4K resolution per eye.">3</button>
+          <button type="button" class="anatomy-pin" style="left:69%;top:50%;" data-title="Neural Core N2 + R1" data-stat="Dual Silicon" data-desc="Dedicated optics silicon fuses camera, LiDAR, and eye-tracking streams in 11 milliseconds.">4</button>
+          <button type="button" class="anatomy-pin" style="left:86%;top:52%;" data-title="Acoustic Side Straps" data-stat="Spatial Audio" data-desc="Breathable woven straps integrate dual drivers tuned to your room geometry.">5</button>
+        </div>
+      </div>
+      <div class="col-lg-4 reveal-up">
+        <div class="p-4 p-md-5 border border-secondary border-opacity-25 rounded-4" style="background:#0c0c0f;">
+          <span class="optiva-eyebrow mb-2">Component</span>
+          <div id="anatomy-detail-stat" class="small mb-2" style="color:#a1a1aa;">Curved Optical Glass</div>
+          <h3 id="anatomy-detail-title" class="h3 text-white mb-3">Laminated Sapphire Visor</h3>
+          <p id="anatomy-detail-body" class="small mb-4" style="color:#a1a1aa;line-height:1.7;">Single-piece obsidian glass shields twelve outward cameras while preserving distortion-free passthrough.</p>
+          <a href="{% url 'core:technology' %}" class="optiva-text-link">Technical architecture <i class="bi bi-chevron-right small"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. EXPLORE OUR PRODUCTS — Editorial Poster Slabs -->
+<section class="chapter-light py-5" id="lineup">
+  <div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-3 reveal-up">
+      <div>
+        <span class="optiva-eyebrow optiva-eyebrow-dark">Collection</span>
+        <h2 class="optiva-chapter-title mb-0" style="color:#1d1d1f;">Explore our lineup.</h2>
+      </div>
+      <a href="{% url 'products:list' %}" class="btn-optiva-outline-dark btn-optiva-sm">View all products</a>
+    </div>
+
+    <div class="row g-4">
+      {% for product in featured_products|slice:":4" %}
+      <div class="{% if forloop.first or forloop.last %}col-12{% else %}col-lg-6{% endif %} reveal-up">
+        <div class="poster-slab {% if forloop.counter|divisibleby:2 %}poster-slab-light{% else %}poster-slab-dark{% endif %}">
+          {% with img=product.primary_image %}
+          {% if img %}<img src="{{ img.image.url }}" class="poster-slab-media" alt="{{ product.name }}" loading="lazy">{% endif %}
+          {% endwith %}
+          <div class="{% if forloop.counter|divisibleby:2 %}poster-slab-scrim-light{% else %}poster-slab-scrim-dark{% endif %}"></div>
+
+          <div class="poster-slab-content">
+            <h3 class="display-5 fw-medium mb-2">{{ product.name }}</h3>
+            <p class="optiva-lead mb-0" style="max-width:480px;opacity:0.84;">{{ product.tagline|default:product.short_description }}</p>
+          </div>
+
+          <div class="poster-slab-content d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="fs-5 fw-medium">{{ product.price|inr }}</div>
+            <div class="d-flex gap-2">
+              <a href="{{ product.get_absolute_url }}" class="{% if forloop.counter|divisibleby:2 %}btn-optiva-dark{% else %}btn-optiva-white{% endif %} btn-optiva-sm">Learn more</a>
+              <form action="{% url 'cart:add' product.id %}" method="post" data-ajax-cart>
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="{% if forloop.counter|divisibleby:2 %}btn-optiva-outline-dark{% else %}btn-optiva-ghost{% endif %} btn-optiva-sm">Add to bag</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 7. OPTIVA ECOSYSTEM — Clean Architectural Bento + Monochrome 3D Studio -->
+<section class="chapter-dark py-5" id="ecosystem">
+  <div class="container py-5">
+    <div class="text-center mb-5 reveal-up">
+      <span class="optiva-eyebrow">Ecosystem</span>
+      <h2 class="optiva-chapter-title mb-3">Designed to work as one.</h2>
+    </div>
+
+    <div class="row g-4 mb-5">
+      <div class="col-lg-6 reveal-up">
+        <a href="{% url 'products:list' %}?category=ar-smart-glasses" class="bento-tile d-block h-100" style="min-height:440px;">
+          <picture><source srcset="{% static 'images/cinema/glasses.webp' %}" type="image/webp"><img src="{% static 'images/cinema/glasses.jpg' %}" alt="OPTIVA Lens Aero" loading="lazy"></picture>
+          <div class="bento-overlay-dark">
+            <span class="optiva-eyebrow mb-1" style="font-size:0.64rem;">AR Glasses</span>
+            <h3 class="h3 mb-1">Lens Aero</h3>
+            <p class="small mb-0" style="color:#a1a1aa;">38-gram titanium frames with subtle waveguide optics.</p>
+          </div>
+        </a>
+      </div>
+      <div class="col-lg-6 reveal-up">
+        <a href="{% url 'products:list' %}?category=spatial-audio" class="bento-tile d-block h-100" style="min-height:440px;">
+          <picture><source srcset="{% static 'images/cinema/audio.webp' %}" type="image/webp"><img src="{% static 'images/cinema/audio.jpg' %}" alt="OPTIVA Acoustic Pulse" loading="lazy"></picture>
+          <div class="bento-overlay-dark">
+            <span class="optiva-eyebrow mb-1" style="font-size:0.64rem;">Audio</span>
+            <h3 class="h3 mb-1">Acoustic Pulse</h3>
+            <p class="small mb-0" style="color:#a1a1aa;">Planar-magnetic drivers in brushed titanium.</p>
+          </div>
+        </a>
+      </div>
+      <div class="col-lg-4 reveal-up">
+        <a href="{% url 'products:list' %}?category=neural-wearables" class="bento-tile bento-tile-light d-block h-100">
+          <picture><source srcset="{% static 'images/cinema/band.webp' %}" type="image/webp"><img src="{% static 'images/cinema/band.jpg' %}" alt="OPTIVA Neural Band S2" loading="lazy"></picture>
+          <div class="bento-overlay-light">
+            <span class="optiva-eyebrow optiva-eyebrow-dark mb-1" style="font-size:0.64rem;">Wearable</span>
+            <h4 class="h4 mb-1">Neural Band S2</h4>
+            <p class="small mb-0" style="color:#515154;">Micro-gesture control and continuous biometric sensing.</p>
+          </div>
+        </a>
+      </div>
+      <div class="col-lg-4 reveal-up">
+        <a href="{% url 'products:list' %}?category=compute-docks" class="bento-tile d-block h-100">
+          <picture><source srcset="{% static 'images/cinema/dock.webp' %}" type="image/webp"><img src="{% static 'images/cinema/dock.jpg' %}" alt="OPTIVA HoloDock X" loading="lazy"></picture>
+          <div class="bento-overlay-dark">
+            <span class="optiva-eyebrow mb-1" style="font-size:0.64rem;">Workstation</span>
+            <h4 class="h4 mb-1">HoloDock X</h4>
+            <p class="small mb-0" style="color:#a1a1aa;">Desktop neural compute tethered over Wi-Fi 7.</p>
+          </div>
+        </a>
+      </div>
+      <div class="col-lg-4 reveal-up">
+        <a href="{% url 'products:detail' 'optiva-optic-ring' %}" class="bento-tile d-block h-100">
+          <picture><source srcset="{% static 'images/cinema/ring.webp' %}" type="image/webp"><img src="{% static 'images/cinema/ring.jpg' %}" alt="OPTIVA Optic Ring" loading="lazy"></picture>
+          <div class="bento-overlay-dark">
+            <span class="optiva-eyebrow mb-1" style="font-size:0.64rem;">Identity</span>
+            <h4 class="h4 mb-1">Optic Ring</h4>
+            <p class="small mb-0" style="color:#a1a1aa;">3.1-gram titanium ring with biometric key.</p>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Calm Monochrome 3D Hardware Inspection -->
+    <div class="optiva-glass-lg p-4 p-lg-5 reveal-up" data-viewer-wrapper>
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-4">
+          <span class="optiva-eyebrow">Interactive Study</span>
+          <h3 class="h2 text-white mb-3">Inspect every finish.</h3>
+          <p class="small mb-4" style="color:#a1a1aa;line-height:1.65;">Drag to turn the sculpted titanium chassis under neutral studio lighting, or open the full interactive viewer.</p>
+          <div class="d-flex gap-2 mb-3">
+            <button type="button" class="optiva-finish-dot active" style="background:#c4c4c9;" data-3d-finish="#c4c4c9" data-finish-name="Natural Titanium" title="Natural Titanium"></button>
+            <button type="button" class="optiva-finish-dot" style="background:#52525b;" data-3d-finish="#52525b" data-finish-name="Space Titanium" title="Space Titanium"></button>
+            <button type="button" class="optiva-finish-dot" style="background:#18181b;" data-3d-finish="#18181b" data-finish-name="Obsidian" title="Obsidian"></button>
+          </div>
+          <div class="small mb-4" style="color:#a1a1aa;">Finish: <span class="text-white" data-selected-finish-label>Natural Titanium</span></div>
+          <a href="{% url 'core:experience' %}" class="btn-optiva-ghost btn-optiva-sm">Open 3D Studio</a>
+        </div>
+        <div class="col-lg-8">
+          <div class="optiva-3d-viewer" style="height:440px;"
+               data-optiva-3d
+               data-archetype="{{ flagship.archetype|default:'headset' }}"
+               data-finish="#c4c4c9">
+            <div class="optiva-hotspot-card d-none" data-hotspot-card></div>
+            <div class="optiva-3d-controls">
+              <button type="button" class="optiva-3d-btn active" data-3d-angle="reset">Orbit</button>
+              <button type="button" class="optiva-3d-btn" data-3d-angle="front">Front</button>
+              <button type="button" class="optiva-3d-btn" data-3d-angle="side">Side</button>
+              <button type="button" class="optiva-3d-btn" data-3d-angle="top">Top</button>
+              <button type="button" class="optiva-3d-btn" data-3d-hotspot-next>Detail</button>
+              <button type="button" class="optiva-3d-btn" data-3d-fullscreen><i class="bi bi-arrows-fullscreen"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. CLOSING CHAPTER -->
+<section class="chapter-light py-5" style="padding:7rem 0!important;">
+  <div class="container text-center reveal-up" style="max-width:700px;">
+    <span class="optiva-eyebrow optiva-eyebrow-dark">The Future Starts Here</span>
+    <h2 class="optiva-chapter-title mb-4" style="color:#1d1d1f;">Quiet power.<br>Unmistakable presence.</h2>
+    <p class="optiva-lead mb-5" style="color:#515154;">Complimentary insured delivery across India, Razorpay protection, and 2-Year OPTIVA Care+ warranty.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-3 mb-5">
+      <a href="{% url 'products:list' %}" class="btn-optiva-dark">Shop collection</a>
+      <a href="{% url 'assistant:home' %}" class="btn-optiva-outline-dark">Speak with Concierge</a>
+    </div>
+    <form action="{% url 'core:newsletter_subscribe' %}" method="post" data-newsletter-form class="d-flex flex-column flex-sm-row justify-content-center gap-2 mx-auto" style="max-width:440px;">
+      {% csrf_token %}
+      <input type="email" name="email" class="form-control rounded-pill px-4" style="background:#ffffff;border:1px solid rgba(0,0,0,0.16);color:#1d1d1f;" placeholder="Email for release dispatches" required>
+      <button type="submit" class="btn-optiva-dark btn-optiva-sm flex-shrink-0">Subscribe</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/cinema.js' %}"></script>
+{% endblock %}

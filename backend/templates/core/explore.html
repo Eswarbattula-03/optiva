@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static optiva_tags %}
+{% block title %}Explore OPTIVA — Spatial Ecosystem{% endblock %}
+{% block content %}
+<section class="cinema-opening" style="min-height:78vh;">
+  <div class="cinema-opening-media">
+    <img src="{% static 'images/cinema/spatial_room.jpg' %}" alt="Explore OPTIVA">
+  </div>
+  <div class="cinema-opening-vignette"></div>
+  <div class="cinema-opening-content">
+    <div class="optiva-eyebrow justify-content-center">EXPLORE OPTIVA</div>
+    <h1 class="optiva-mega-title optiva-gradient-text mb-3">One Spatial World.</h1>
+    <p class="optiva-lead mx-auto mb-4" style="max-width:640px;color:#c7c7cc;">Headsets, everyday AR glasses, lossless audio, neural wearables, and desktop compute engineered as a single unified instrument.</p>
+    <a href="{% url 'products:list' %}" class="btn-optiva-white">Browse Store</a>
+  </div>
+</section>
+
+<section class="chapter-light py-5">
+  <div class="container py-5">
+    <div class="row g-4">
+      {% for cat in categories %}
+      <div class="col-md-6 col-lg-4 reveal-up">
+        <a href="{{ cat.get_absolute_url }}" class="bento-tile d-block h-100" style="min-height:360px;">
+          {% if cat.image %}<img src="{{ cat.image.url }}" alt="{{ cat.name }}">{% endif %}
+          <div class="bento-overlay-dark">
+            <i class="bi {{ cat.icon_class }} text-info fs-4 mb-2 d-block"></i>
+            <h4 class="fw-bold mb-1">{{ cat.name }}</h4>
+            <p class="small mb-0" style="color:#c7c7cc;">{{ cat.tagline }}</p>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="chapter-dark py-5">
+  <div class="container py-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <h2 class="optiva-chapter-title optiva-gradient-text mb-0">Signature Hardware</h2>
+      <a href="{% url 'core:experience' %}" class="btn-optiva-ghost btn-optiva-sm">Launch 3D Studio</a>
+    </div>
+    <div class="row g-4">
+      {% for product in products %}
+      <div class="col-md-6 col-lg-3 reveal-up">{% include "includes/product_card.html" with product=product %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

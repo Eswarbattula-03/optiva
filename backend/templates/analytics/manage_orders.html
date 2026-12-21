@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Manage Orders — OPTIVA Admin{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "includes/admin_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-white mb-0">Orders Management</h2>
+        <form method="get">
+          <select name="status" class="optiva-input py-1" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            {% for val, label in status_choices %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </form>
+      </div>
+      <div class="optiva-glass p-3 overflow-auto">
+        <table class="optiva-table">
+          <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Update Status</th></tr></thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td class="text-white fw-semibold">{{ o.order_number }}<div class="small text-muted">{{ o.created_at|date:"M d, Y" }}</div></td>
+              <td>{{ o.full_name }}<div class="small text-muted">{{ o.email }}</div></td>
+              <td class="text-info">{{ o.total_amount|inr }}</td>
+              <td><span class="small">{{ o.get_payment_status_display }}</span></td>
+              <td>
+                <form action="{% url 'analytics:update_order_status' o.id %}" method="post" class="d-flex gap-2">
+                  {% csrf_token %}
+                  <select name="status" class="optiva-input py-1 px-2" style="min-width:140px;">
+                    {% for val, label in status_choices %}<option value="{{ val }}" {% if o.status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                  </select>
+                  <button type="submit" class="btn-optiva btn-optiva-sm py-1 px-2">Save</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

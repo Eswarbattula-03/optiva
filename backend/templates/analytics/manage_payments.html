@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Payments & Refunds — OPTIVA Admin{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "includes/admin_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <h2 class="fw-bold text-white mb-4">Payments &amp; Refunds</h2>
+      <div class="optiva-glass p-3 overflow-auto">
+        <table class="optiva-table">
+          <thead><tr><th>Order</th><th>Provider</th><th>Ref ID</th><th>Amount</th><th>Status</th><th>Refund</th></tr></thead>
+          <tbody>
+            {% for pay in payments %}
+            <tr>
+              <td class="text-white fw-semibold">{{ pay.order.order_number }}</td>
+              <td>{{ pay.get_provider_display }}</td>
+              <td class="small">{{ pay.provider_payment_id|default:pay.provider_order_id|default:"—" }}</td>
+              <td class="text-info">{{ pay.amount|inr }}</td>
+              <td><span class="optiva-chip optiva-chip-dark">{{ pay.get_status_display }}</span></td>
+              <td>
+                {% if pay.status == "captured" %}
+                <form action="{% url 'payments:process_refund' pay.id %}" method="post" onsubmit="return confirm('Issue refund for {{ pay.order.order_number }}?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-optiva-ghost btn-optiva-sm text-danger py-1">Refund</button>
+                </form>
+                {% elif pay.status == "refunded" %}
+                <span class="small text-muted">Refunded</span>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

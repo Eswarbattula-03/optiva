@@ -1,0 +1,63 @@
+{% extends "optiva_app/base_app.html" %}
+{% load static optiva_tags %}
+{% block title %}3D Viewer — OPTIVA App{% endblock %}
+{% block extra_js %}
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+<script src="{% static 'js/three_viewer.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+  <div>
+    <h1 class="h2 fw-semibold mb-1">3D Product Viewer</h1>
+    <p class="small mb-0" style="color:var(--app-text-secondary);">Inspect OPTIVA hardware in neutral studio lighting with finish switching.</p>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  {% for p in products_3d %}
+  <a href="?product={{ p.slug }}" class="{% if active_product and active_product.id == p.id %}os-btn{% else %}os-btn-ghost{% endif %} os-btn-sm">{{ p.name }}</a>
+  {% endfor %}
+</div>
+
+{% if active_product %}
+<div class="row g-4" data-viewer-wrapper>
+  <div class="col-lg-8">
+    {% with m=active_product.primary_3d_model %}
+    {% if m %}
+    <div class="rounded-4 overflow-hidden border" style="height:520px;background:#09090b;border-color:var(--app-border)!important;">
+      <model-viewer src="{{ m.model_file.url }}" alt="{{ active_product.name }}" camera-controls auto-rotate ar shadow-intensity="1" style="width:100%;height:100%;"></model-viewer>
+    </div>
+    {% else %}
+    <div class="position-relative rounded-4 overflow-hidden border" style="height:520px;background:radial-gradient(circle at 50% 42%,#18181b 0%,#050506 72%);border-color:var(--app-border)!important;"
+         data-optiva-3d data-archetype="{{ active_product.archetype }}" data-finish="#c4c4c9">
+      <div class="position-absolute bottom-0 start-50 translate-middle-x mb-3 d-flex gap-1 p-1 rounded-pill" style="background:rgba(12,12,14,0.85);border:1px solid rgba(255,255,255,0.14);z-index:10;">
+        <button type="button" class="btn btn-sm text-light border-0 rounded-pill px-3" data-3d-angle="reset">Orbit</button>
+        <button type="button" class="btn btn-sm text-light border-0 rounded-pill px-3" data-3d-angle="front">Front</button>
+        <button type="button" class="btn btn-sm text-light border-0 rounded-pill px-3" data-3d-angle="side">Side</button>
+        <button type="button" class="btn btn-sm text-light border-0 rounded-pill px-3" data-3d-fullscreen><i class="bi bi-arrows-fullscreen"></i></button>
+      </div>
+    </div>
+    {% endif %}
+    {% endwith %}
+  </div>
+  <div class="col-lg-4">
+    <div class="os-card h-100">
+      <div class="small text-uppercase mb-1" style="color:var(--app-text-muted);letter-spacing:0.14em;font-size:0.66rem;">{{ active_product.category.name }}</div>
+      <h4 class="fw-medium mb-2">{{ active_product.name }}</h4>
+      <p class="small mb-4" style="color:var(--app-text-secondary);">{{ active_product.short_description }}</p>
+      <div class="fs-4 fw-medium mb-4">{{ active_product.price|inr }}</div>
+      <div class="mb-4">
+        <div class="small mb-2" style="color:var(--app-text-muted);">Finish: <span data-selected-finish-label>Natural Titanium</span></div>
+        <div class="d-flex gap-2">
+          <button type="button" class="rounded-circle border" style="width:26px;height:26px;background:#c4c4c9;" data-3d-finish="#c4c4c9" data-finish-name="Natural Titanium"></button>
+          <button type="button" class="rounded-circle border" style="width:26px;height:26px;background:#52525b;" data-3d-finish="#52525b" data-finish-name="Space Titanium"></button>
+          <button type="button" class="rounded-circle border" style="width:26px;height:26px;background:#18181b;" data-3d-finish="#18181b" data-finish-name="Obsidian"></button>
+        </div>
+      </div>
+      <a href="{{ active_product.get_absolute_url }}" class="os-btn w-100">Open Full Product Page</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

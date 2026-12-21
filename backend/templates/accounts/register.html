@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Register — OPTIVA TECHNOLOGIES{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="mx-auto optiva-glass p-4 p-md-5" style="max-width:560px;">
+    <div class="text-center mb-4">
+      <div class="optiva-eyebrow justify-content-center">CREATE OPTIVA ID</div>
+      <h2 class="fw-bold text-white mb-1">Experience Beyond Reality</h2>
+      <p class="small text-secondary">Unlock express checkout, saved addresses, and verified reviews.</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        {% for field in form %}
+        <div class="{% if field.name == 'first_name' or field.name == 'last_name' or field.name == 'password1' or field.name == 'password2' %}col-md-6{% else %}col-12{% endif %}">
+          <label class="optiva-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn-optiva w-100 mt-4 mb-3">Create Account</button>
+    </form>
+    <p class="text-center small text-secondary mb-0">
+      Already have an OPTIVA ID? <a href="{% url 'accounts:login' %}" class="text-info fw-medium">Sign in</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

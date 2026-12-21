@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Checkout — OPTIVA TECHNOLOGIES{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="mb-4">
+    <div class="optiva-eyebrow"><i class="bi bi-shield-lock"></i> SECURE CHECKOUT</div>
+    <h1 class="display-5 fw-bold optiva-gradient-text mb-0">Complete Your Order</h1>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="optiva-glass p-4 p-md-5 mb-4">
+          <h5 class="fw-bold text-white mb-3">Shipping Details</h5>
+          <div class="row g-3">
+            {% for field in form %}
+            {% if field.name != 'payment_method' %}
+            <div class="{% if field.name == 'shipping_city' or field.name == 'shipping_state' or field.name == 'shipping_postal_code' or field.name == 'shipping_country' or field.name == 'email' or field.name == 'phone' %}col-md-6{% else %}col-12{% endif %}">
+              <label class="optiva-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="optiva-glass p-4 p-md-5">
+          <h5 class="fw-bold text-white mb-3">Payment Method</h5>
+          <div class="d-flex flex-column gap-3">
+            <label class="d-flex align-items-center gap-3 p-3 rounded-4 border border-secondary border-opacity-25 cursor-pointer" style="background:rgba(10,132,255,0.08);">
+              <input type="radio" name="payment_method" value="razorpay" class="form-check-input mt-0" checked>
+              <div>
+                <div class="fw-semibold text-white">Razorpay — UPI, Credit/Debit Cards, NetBanking</div>
+                <div class="small text-secondary">Encrypted checkout with HMAC-SHA256 verification. Zero card data stored.</div>
+              </div>
+            </label>
+            <label class="d-flex align-items-center gap-3 p-3 rounded-4 border border-secondary border-opacity-25 cursor-pointer">
+              <input type="radio" name="payment_method" value="cod" class="form-check-input mt-0">
+              <div>
+                <div class="fw-semibold text-white">Cash on Delivery (COD)</div>
+                <div class="small text-secondary">Pay upon arrival across serviceable Indian PIN codes.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="optiva-glass p-4 position-sticky" style="top:90px;">
+          <h5 class="fw-bold text-white mb-3">Order Summary</h5>
+          <div class="d-flex flex-column gap-3 mb-3">
+            {% for item in items %}
+            <div class="d-flex justify-content-between small">
+              <div>
+                <div class="text-white fw-medium">{{ item.quantity }}× {{ item.product.name }}</div>
+                {% if item.selected_finish %}<div class="text-muted">{{ item.selected_finish }}</div>{% endif %}
+              </div>
+              <div class="text-white">{{ item.line_total|inr }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          <hr class="border-secondary border-opacity-25">
+          <div class="d-flex justify-content-between small text-secondary mb-2"><span>Subtotal</span><span class="text-white">{{ cart.subtotal|inr }}</span></div>
+          {% if cart.discount_amount > 0 %}
+          <div class="d-flex justify-content-between small text-success mb-2"><span>Discount ({{ cart.coupon.code }})</span><span>-{{ cart.discount_amount|inr }}</span></div>
+          {% endif %}
+          <div class="d-flex justify-content-between small text-secondary mb-3"><span>Express Shipping</span><span class="text-white">{% if cart.shipping_amount == 0 %}FREE{% else %}{{ cart.shipping_amount|inr }}{% endif %}</span></div>
+          <div class="d-flex justify-content-between align-items-baseline mb-4 pt-2 border-top border-secondary border-opacity-25">
+            <span class="fw-semibold text-white">Total Payable</span>
+            <span class="fs-4 fw-bold text-info">{{ cart.grand_total|inr }}</span>
+          </div>
+          <button type="submit" class="btn-optiva w-100"><i class="bi bi-lock-fill"></i> Place Order</button>
+          <div class="small text-muted text-center mt-3"><i class="bi bi-shield-check text-success me-1"></i>256-bit TLS Encrypted Checkout</div>
+        </div>
+      </div>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Admin Control Center — OPTIVA{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.Chart) return;
+  const revCtx = document.getElementById("revenueChart");
+  if (revCtx) {
+    new Chart(revCtx, {
+      type: "line",
+      data: {
+        labels: {{ chart_labels_json|safe }},
+        datasets: [{
+          label: "Revenue (₹)",
+          data: {{ chart_revenue_json|safe }},
+          borderColor: "#38bdf8",
+          backgroundColor: "rgba(10,132,255,0.18)",
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2.5,
+        }]
+      },
+      options: { plugins: { legend: { labels: { color: "#c9d1de" } } }, scales: { x: { ticks: { color: "#8b95a7" } }, y: { ticks: { color: "#8b95a7" }, grid: { color: "rgba(255,255,255,0.06)" } } } }
+    });
+  }
+  const catCtx = document.getElementById("categoryChart");
+  if (catCtx) {
+    new Chart(catCtx, {
+      type: "doughnut",
+      data: {
+        labels: {{ cat_labels_json|safe }},
+        datasets: [{ data: {{ cat_values_json|safe }}, backgroundColor: ["#0a84ff", "#38bdf8", "#6366f1", "#0ea5e9", "#818cf8"], borderWidth: 0 }]
+      },
+      options: { plugins: { legend: { position: "bottom", labels: { color: "#c9d1de" } } } }
+    });
+  }
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "includes/admin_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+          <div class="optiva-eyebrow mb-1">CONTROL CENTER</div>
+          <h1 class="h2 fw-bold text-white mb-0">OPTIVA Admin Dashboard</h1>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{% url 'analytics:product_create' %}" class="btn-optiva btn-optiva-sm"><i class="bi bi-plus-lg"></i> Add Product</a>
+          <a href="{% url 'media_studio:home' %}" class="btn-optiva-ghost btn-optiva-sm"><i class="bi bi-collection-play"></i> Media Studio</a>
+        </div>
+      </div>
+
+      <!-- KPI Tiles -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3"><div class="optiva-stat"><div class="small text-muted">Total Revenue</div><div class="optiva-stat-value fs-4 text-info">{{ total_revenue|inr }}</div></div></div>
+        <div class="col-6 col-xl-3"><div class="optiva-stat"><div class="small text-muted">Total Orders</div><div class="optiva-stat-value fs-4">{{ total_orders }}</div></div></div>
+        <div class="col-6 col-xl-3"><div class="optiva-stat"><div class="small text-muted">Customers</div><div class="optiva-stat-value fs-4">{{ total_customers }}</div></div></div>
+        <div class="col-6 col-xl-3"><div class="optiva-stat"><div class="small text-muted">Products</div><div class="optiva-stat-value fs-4">{{ total_products }}</div></div></div>
+      </div>
+
+      <!-- Charts -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+          <div class="optiva-glass p-4 h-100">
+            <h6 class="text-white fw-bold mb-3">Monthly Revenue Trend</h6>
+            <canvas id="revenueChart" height="120"></canvas>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="optiva-glass p-4 h-100">
+            <h6 class="text-white fw-bold mb-3">Units by Category</h6>
+            <canvas id="categoryChart" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+          <div class="optiva-glass p-4 h-100">
+            <h6 class="text-white fw-bold mb-3">Best-Selling Products</h6>
+            {% for p in best_sellers %}
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary border-opacity-25 small">
+              <span class="text-white">{{ p.name }}</span>
+              <span class="text-info fw-semibold">{{ p.sold_count }} sold</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="optiva-glass p-4 h-100">
+            <h6 class="text-white fw-bold mb-3">Low Stock Alerts</h6>
+            {% for p in low_stock_products %}
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary border-opacity-25 small">
+              <a href="{% url 'analytics:product_edit' p.id %}" class="text-white">{{ p.name }}</a>
+              <span class="badge bg-warning bg-opacity-25 text-warning">{{ p.stock }} left</span>
+            </div>
+            {% empty %}
+            <div class="small text-success">All products are well stocked.</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="optiva-glass p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="text-white fw-bold mb-0">Recent Orders</h6>
+          <a href="{% url 'analytics:manage_orders' %}" class="small text-info">Manage All</a>
+        </div>
+        <div class="table-responsive">
+          <table class="optiva-table">
+            <thead><tr><th>Order #</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for o in recent_orders %}
+              <tr>
+                <td class="text-white fw-semibold">{{ o.order_number }}</td>
+                <td>{{ o.full_name }}</td>
+                <td class="text-white">{{ o.total_amount|inr }}</td>
+                <td>{{ o.get_payment_status_display }}</td>
+                <td><span class="optiva-chip optiva-chip-dark">{{ o.get_status_display }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

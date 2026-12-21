@@ -1,0 +1,62 @@
+# Render Blueprint for OPTIVA TECHNOLOGIES (Django Backend + Website)
+# Note: Does NOT force PostgreSQL — set DATABASE_URL in Render Dashboard to your
+# managed MySQL (mysql://...) or PostgreSQL (postgresql://...) connection string.
+services:
+  - type: web
+    name: optiva-technologies
+    runtime: python
+    plan: starter
+    buildCommand: bash build.sh
+    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120 --access-logfile - --error-logfile -
+    healthCheckPath: /healthz/
+    # Uncomment if using Render Persistent Disk for local media uploads (paid plan required):
+    # disk:
+    #   name: optiva-media
+    #   mountPath: /var/data/media
+    #   sizeGB: 5
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.3"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: MYSQL_SSL
+        value: "True"
+      - key: ALLOW_CLOUDFLARE_QUICK_TUNNEL
+        value: "False"
+      - key: USE_X_FORWARDED_HOST
+        value: "True"
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: CSRF_COOKIE_SECURE
+        value: "True"
+      - key: STORAGE_BACKEND
+        value: "local"
+      - key: SERVE_MEDIA_IN_PROD
+        value: "True"
+      # Set MEDIA_ROOT=/var/data/media when attaching a Render Persistent Disk above
+      # - key: MEDIA_ROOT
+      #   value: "/var/data/media"
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: AI_PROVIDER
+        value: "gemini"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false

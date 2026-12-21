@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Order Confirmed {{ order.order_number }} — OPTIVA{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="mx-auto optiva-glass-lg p-4 p-md-5 text-center mb-4" style="max-width:780px;">
+    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-25 text-success mb-3" style="width:68px;height:68px;">
+      <i class="bi bi-check2-circle fs-1"></i>
+    </div>
+    <div class="optiva-eyebrow justify-content-center">ORDER CONFIRMED</div>
+    <h1 class="display-6 fw-bold text-white mb-2">Thank you, {{ order.full_name }}!</h1>
+    <p class="text-secondary mb-4">Your order <strong class="text-info">{{ order.order_number }}</strong> is confirmed. Tracking ID: <strong class="text-white">{{ order.tracking_number }}</strong></p>
+
+    <div class="text-start optiva-glass p-4 mb-4">
+      <div class="row g-3 small mb-3">
+        <div class="col-md-6">
+          <div class="text-muted">Shipping Address</div>
+          <div class="text-white">{{ order.shipping_line1 }}{% if order.shipping_line2 %}, {{ order.shipping_line2 }}{% endif %}, {{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_postal_code }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="text-muted">Payment &amp; Status</div>
+          <div class="text-white">{{ order.get_payment_method_display }} — <span class="text-info">{{ order.get_payment_status_display }}</span></div>
+        </div>
+      </div>
+      <table class="optiva-table">
+        <thead><tr><th>Item</th><th>Qty</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+          {% for item in order.items.all %}
+          <tr>
+            <td class="text-white">{{ item.product_name }}{% if item.selected_finish %} <span class="text-muted small">({{ item.selected_finish }})</span>{% endif %}</td>
+            <td>{{ item.quantity }}</td>
+            <td class="text-end text-white">{{ item.line_total|inr }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="d-flex justify-content-between pt-3 fs-5 fw-bold text-white">
+        <span>Total</span><span>{{ order.total_amount|inr }}</span>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a href="{% url 'orders:tracking' %}?order_number={{ order.order_number }}" class="btn-optiva">Track Order</a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'orders:invoice' order.order_number %}" class="btn-optiva-ghost">View Invoice</a>
+      {% endif %}
+      <a href="{% url 'products:list' %}" class="btn-optiva-ghost">Continue Shopping</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

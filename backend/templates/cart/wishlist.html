@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Wishlist — OPTIVA{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+      <div class="optiva-eyebrow"><i class="bi bi-heart"></i> SAVED ITEMS</div>
+      <h1 class="display-5 fw-bold optiva-gradient-text mb-0">Your Wishlist</h1>
+    </div>
+    <a href="{% url 'products:list' %}" class="btn-optiva-ghost btn-optiva-sm">Browse Store</a>
+  </div>
+
+  {% if items %}
+  <div class="row g-4">
+    {% for w in items %}
+    <div class="col-md-6 col-lg-4">
+      <div class="optiva-product-card">
+        <div class="optiva-product-media">
+          <a href="{{ w.product.get_absolute_url }}">
+            {% with img=w.product.primary_image %}
+            {% if img %}<img src="{{ img.image.url }}" alt="{{ w.product.name }}">{% endif %}
+            {% endwith %}
+          </a>
+        </div>
+        <div class="p-4">
+          <h5 class="fw-bold text-white mb-1"><a href="{{ w.product.get_absolute_url }}">{{ w.product.name }}</a></h5>
+          <div class="fw-bold text-info fs-5 mb-3">{{ w.product.price|inr }}</div>
+          <div class="d-flex gap-2">
+            <form action="{% url 'cart:add' w.product.id %}" method="post" class="flex-grow-1">
+              {% csrf_token %}
+              <button type="submit" class="btn-optiva btn-optiva-sm w-100">Move to Bag</button>
+            </form>
+            <form action="{% url 'cart:toggle_wishlist' w.product.id %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn-optiva-ghost btn-optiva-sm text-danger"><i class="bi bi-trash3"></i></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="optiva-glass p-5 text-center">
+    <i class="bi bi-heart fs-1 text-muted mb-3 d-block"></i>
+    <h4 class="text-white mb-2">Your wishlist is empty.</h4>
+    <p class="text-secondary small mb-4">Tap the heart icon on any OPTIVA product to save it for later.</p>
+    <a href="{% url 'products:list' %}" class="btn-optiva btn-optiva-sm">Explore Products</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

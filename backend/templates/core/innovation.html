@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Innovation — OPTIVA LABS{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="row align-items-center g-5 mb-5">
+    <div class="col-lg-7 reveal-up">
+      <div class="optiva-eyebrow"><i class="bi bi-lightning-charge"></i> OPTIVA LABS</div>
+      <h1 class="display-4 fw-bold optiva-gradient-text mb-3">{{ settings_obj.innovation_headline }}</h1>
+      <p class="lead text-secondary mb-4">{{ settings_obj.innovation_body }}</p>
+      <a href="{% url 'core:experience' %}" class="btn-optiva">Try 3D Studio <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="col-lg-5 reveal-up">
+      <div class="optiva-glass p-4">
+        <h6 class="text-info text-uppercase small fw-bold mb-3">Research Milestones</h6>
+        <ul class="list-unstyled small text-secondary d-flex flex-column gap-3 mb-0">
+          <li><strong class="text-white">2024:</strong> First sub-15ms photon passthrough prototype in Bengaluru.</li>
+          <li><strong class="text-white">2025:</strong> Custom 16-channel sEMG Neural Band gesture sensing architecture.</li>
+          <li><strong class="text-white">2026:</strong> Commercial launch of Vision One Pro &amp; Lens Aero ecosystem.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <h3 class="fw-bold text-white mb-4">Most Adopted Innovations</h3>
+  <div class="row g-4">
+    {% for product in products %}
+    <div class="col-md-6 col-lg-3 reveal-up">{% include "includes/product_card.html" with product=product %}</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

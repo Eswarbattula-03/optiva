@@ -1,0 +1,67 @@
+<footer class="optiva-footer">
+  <div class="container">
+    <div class="row g-5 pb-5 border-bottom border-secondary border-opacity-25">
+      <div class="col-lg-4">
+        <div class="optiva-brand mb-2">OPTIVA</div>
+        <div class="small text-uppercase mb-3" style="letter-spacing:0.2em;font-size:0.66rem;color:#a1a1aa;">EXPERIENCE BEYOND REALITY.</div>
+        <p class="small mb-4" style="max-width:320px;color:#71717a;line-height:1.65;">
+          Spatial computing hardware engineered in aerospace titanium, laminated optical glass, and neural silicon.
+        </p>
+        <form action="{% url 'core:newsletter_subscribe' %}" method="post" data-newsletter-form class="d-flex gap-2">
+          {% csrf_token %}
+          <input type="email" name="email" class="optiva-input py-2" placeholder="Email address" required>
+          <button type="submit" class="btn-optiva-white btn-optiva-sm flex-shrink-0">Join</button>
+        </form>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white small fw-medium mb-3">Explore</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2" style="color:#a1a1aa;">
+          <li><a href="{% url 'core:explore' %}">Explore OPTIVA</a></li>
+          <li><a href="{% url 'products:list' %}">Store</a></li>
+          <li><a href="{% url 'products:categories' %}">Categories</a></li>
+          <li><a href="{% url 'products:compare' %}">Compare</a></li>
+          <li><a href="{% url 'core:experience' %}">3D Studio</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white small fw-medium mb-3">Engineering</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2" style="color:#a1a1aa;">
+          <li><a href="{% url 'core:technology' %}">Technology</a></li>
+          <li><a href="{% url 'core:innovation' %}">Innovation</a></li>
+          <li><a href="{% url 'assistant:home' %}">Concierge AI</a></li>
+          <li><a href="{% url 'core:about' %}">About</a></li>
+          <li><a href="{% url 'core:contact' %}">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white small fw-medium mb-3">Account</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2" style="color:#a1a1aa;">
+          <li><a href="{% url 'accounts:profile' %}">My Account</a></li>
+          <li><a href="{% url 'cart:view' %}">Bag</a></li>
+          <li><a href="{% url 'cart:wishlist' %}">Wishlist</a></li>
+          <li><a href="{% url 'orders:tracking' %}">Track Order</a></li>
+          <li><a href="{% url 'orders:history' %}">Orders</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white small fw-medium mb-3">Company</h6>
+        <ul class="list-unstyled small d-flex flex-column gap-2" style="color:#a1a1aa;">
+          <li><a href="{% url 'core:privacy' %}">Privacy Policy</a></li>
+          <li><a href="{% url 'core:terms' %}">Terms</a></li>
+          <li><a href="{% url 'analytics:dashboard' %}">Admin Console</a></li>
+          <li><a href="{% url 'media_studio:home' %}">Media Studio</a></li>
+          <li><a href="/api/products/">REST API</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-4 gap-2 small" style="color:#71717a;">
+      <div>© 2026 OPTIVA TECHNOLOGIES. All rights reserved.</div>
+      <div>Razorpay Secured · Express India Delivery · 2-Year OPTIVA Care+</div>
+    </div>
+  </div>
+</footer>

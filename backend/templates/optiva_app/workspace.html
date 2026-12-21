@@ -1,0 +1,44 @@
+{% extends "optiva_app/base_app.html" %}
+{% block title %}Spatial Workspace — OPTIVA App{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end mb-3 gap-3">
+  <div>
+    <h1 class="h2 fw-semibold mb-1">3D Spatial Workspace</h1>
+    <p class="small mb-0" style="color:var(--app-text-secondary);">Drag windows across your environment. Positions and notes auto-save to your OPTIVA account.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <div class="d-flex gap-1">
+      {% for val, label in env_choices %}
+      <button type="button" class="os-btn-ghost os-btn-sm {% if prefs.workspace_environment == val %}active{% endif %}" data-ws-env="{{ val }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+    <form id="ws-add-form" class="d-flex gap-2">
+      <input name="title" class="os-input py-1 px-3" placeholder="New window title..." style="width:175px;">
+      <button type="submit" class="os-btn os-btn-sm"><i class="bi bi-plus"></i> Add</button>
+    </form>
+  </div>
+</div>
+
+<div id="spatial-desktop"
+     class="spatial-desktop spatial-env-{{ prefs.workspace_environment }}"
+     data-api-url="{% url 'optiva_app:workspace_api' %}">
+  {% for w in windows %}
+  <div class="spatial-win" data-win-id="{{ w.id }}" style="left:{{ w.pos_x }}px;top:{{ w.pos_y }}px;width:{{ w.width }}px;z-index:{{ forloop.counter|add:1 }};">
+    <div class="spatial-win-head">
+      <span><i class="bi {% if w.window_type == 'telemetry' %}bi-activity{% elif w.window_type == 'checklist' %}bi-check2-square{% else %}bi-file-text{% endif %} me-1"></i>{{ w.title }}</span>
+      <button type="button" class="btn btn-link p-0 text-secondary" data-win-delete title="Close window"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="spatial-win-body">
+      {% if w.window_type == 'telemetry' %}
+      <div class="small mb-2" style="opacity:0.78;">{{ w.content }}</div>
+      {% for d in devices %}
+      <div class="d-flex justify-content-between small py-1"><span>{{ d.name }}</span><span>{{ d.battery_level }}%</span></div>
+      {% endfor %}
+      {% else %}
+      <textarea rows="5" placeholder="Write notes...">{{ w.content }}</textarea>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

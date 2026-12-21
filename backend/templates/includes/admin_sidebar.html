@@ -1,0 +1,39 @@
+<aside class="optiva-admin-sidebar">
+  <div class="px-2 pb-3 mb-2 border-bottom border-secondary border-opacity-25">
+    <div class="optiva-eyebrow mb-1" style="font-size:0.62rem;">OPTIVA CONSOLE</div>
+    <div class="fw-semibold text-white small">Control Center</div>
+  </div>
+  <a href="{% url 'analytics:dashboard' %}" class="optiva-admin-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+    <i class="bi bi-speedometer2"></i> Overview
+  </a>
+  <a href="{% url 'analytics:analytics' %}" class="optiva-admin-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}">
+    <i class="bi bi-graph-up-arrow"></i> Analytics
+  </a>
+  <a href="{% url 'media_studio:home' %}" class="optiva-admin-link {% if request.resolver_match.app_name == 'media_studio' %}active{% endif %}">
+    <i class="bi bi-collection-play"></i> Media Studio
+  </a>
+  <a href="{% url 'analytics:manage_products' %}" class="optiva-admin-link {% if 'product' in request.resolver_match.url_name %}active{% endif %}">
+    <i class="bi bi-box-seam"></i> Products
+  </a>
+  <a href="{% url 'analytics:manage_categories' %}" class="optiva-admin-link {% if 'categories' in request.resolver_match.url_name %}active{% endif %}">
+    <i class="bi bi-grid"></i> Categories
+  </a>
+  <a href="{% url 'analytics:manage_orders' %}" class="optiva-admin-link {% if 'orders' in request.resolver_match.url_name %}active{% endif %}">
+    <i class="bi bi-receipt"></i> Orders
+  </a>
+  <a href="{% url 'analytics:manage_payments' %}" class="optiva-admin-link {% if 'payments' in request.resolver_match.url_name %}active{% endif %}">
+    <i class="bi bi-credit-card"></i> Payments & Refunds
+  </a>
+  <a href="{% url 'analytics:manage_customers' %}" class="optiva-admin-link {% if 'customers' in request.resolver_match.url_name %}active{% endif %}">
+    <i class="bi bi-people"></i> Customers
+  </a>
+  <a href="{% url 'analytics:manage_coupons' %}" class="optiva-admin-link {% if 'coupons' in request.resolver_match.url_name %}active{% endif %}">
+    <i class="bi bi-ticket-perforated"></i> Coupons
+  </a>
+  <a href="{% url 'analytics:manage_content' %}" class="optiva-admin-link {% if 'content' in request.resolver_match.url_name %}active{% endif %}">
+    <i class="bi bi-layout-text-window"></i> Site Content
+  </a>
+  <div class="pt-3 mt-2 border-top border-secondary border-opacity-25">
+    <a href="{% url 'core:home' %}" class="optiva-admin-link"><i class="bi bi-arrow-left"></i> Back to Storefront</a>
+  </div>
+</aside>

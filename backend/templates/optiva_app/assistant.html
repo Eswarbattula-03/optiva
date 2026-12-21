@@ -1,0 +1,32 @@
+{% extends "optiva_app/base_app.html" %}
+{% load static %}
+{% block title %}AI Assistant — OPTIVA App{% endblock %}
+{% block extra_js %}<script src="{% static 'js/assistant.js' %}"></script>{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+  <div>
+    <h1 class="h2 fw-semibold mb-1">OPTIVA AI Assistant</h1>
+    <p class="small mb-0" style="color:var(--app-text-secondary);">Search devices, compare specs, or ask questions about your workflow.</p>
+  </div>
+  <button id="optiva-ai-reset" data-reset-url="{% url 'api-assistant-reset' %}" class="os-btn-ghost os-btn-sm">New Conversation</button>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <button type="button" class="os-btn-ghost os-btn-sm" data-ai-prompt="Compare OPTIVA Vision One Pro and Vision Air">Compare Headsets</button>
+  <button type="button" class="os-btn-ghost os-btn-sm" data-ai-prompt="Recommend OPTIVA devices under ₹60,000">Under ₹60,000</button>
+  <button type="button" class="os-btn-ghost os-btn-sm" data-ai-prompt="Tell me about shipping and warranty">Warranty &amp; Shipping</button>
+</div>
+
+<div class="os-card p-0 d-flex flex-column overflow-hidden" style="height:64vh;min-height:440px;">
+  <div id="optiva-ai-messages" class="flex-grow-1 overflow-auto p-4 d-flex flex-column gap-3">
+    <div class="p-3 rounded-4 small" style="max-width:78%;background:var(--app-active-bg);">
+      Hello {{ user.first_name|default:"there" }}. How can I assist you today?
+    </div>
+  </div>
+  <form id="optiva-ai-form" data-chat-url="{% url 'api-assistant-chat' %}" class="p-3 border-top d-flex gap-2 align-items-center" style="border-color:var(--app-border)!important;">
+    <button type="button" id="optiva-ai-voice" class="os-btn-ghost os-btn-sm" title="Voice input"><i class="bi bi-mic"></i></button>
+    <input id="optiva-ai-input" class="os-input" placeholder="Ask OPTIVA AI..." autocomplete="off" required>
+    <button type="submit" class="os-btn os-btn-sm"><i class="bi bi-arrow-up"></i></button>
+  </form>
+</div>
+{% endblock %}

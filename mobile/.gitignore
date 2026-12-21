@@ -1,0 +1,30 @@
+# Dependencies & Expo
+node_modules/
+.expo/
+.expo-shared/
+dist/
+web-build/
+.expo-ios-check/
+
+# Secrets & local env
+.env
+.env.local
+.env.production
+
+# Native signing & store keys
+google-play-key.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+*.pem
+
+# Backup lockfiles
+*backup*.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

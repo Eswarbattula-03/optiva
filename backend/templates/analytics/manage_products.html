@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Manage Products — OPTIVA Admin{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "includes/admin_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h2 class="fw-bold text-white mb-0">Products Management</h2>
+        <a href="{% url 'analytics:product_create' %}" class="btn-optiva btn-optiva-sm"><i class="bi bi-plus-lg"></i> New Product</a>
+      </div>
+      <form method="get" class="d-flex gap-2 mb-3">
+        <input type="text" name="q" value="{{ q }}" class="optiva-input" placeholder="Search by name or SKU...">
+        <button type="submit" class="btn-optiva-ghost btn-optiva-sm">Search</button>
+      </form>
+      <div class="optiva-glass p-3 overflow-auto">
+        <table class="optiva-table">
+          <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for p in products %}
+            <tr>
+              <td class="text-white fw-semibold">{{ p.name }}<div class="small text-muted">{{ p.sku }}</div></td>
+              <td>{{ p.category.name }}</td>
+              <td class="text-info">{{ p.price|inr }}</td>
+              <td>{% if p.stock <= p.low_stock_threshold %}<span class="text-warning">{{ p.stock }}</span>{% else %}{{ p.stock }}{% endif %}</td>
+              <td>{% if p.is_active %}<span class="text-success">Active</span>{% else %}<span class="text-muted">Hidden</span>{% endif %}</td>
+              <td class="text-end text-nowrap">
+                <a href="{% url 'media_studio:product_media' p.id %}" class="small text-info me-2">Media/3D</a>
+                <a href="{% url 'analytics:product_edit' p.id %}" class="small text-silver me-2">Edit</a>
+                <form action="{% url 'analytics:product_delete' p.id %}" method="post" class="d-inline" onsubmit="return confirm('Delete {{ p.name }}?');">
+                  {% csrf_token %}<button type="submit" class="btn btn-link text-danger p-0 small">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

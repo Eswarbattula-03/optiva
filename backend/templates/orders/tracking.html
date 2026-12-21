@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Order Tracking — OPTIVA{% endblock %}
+{% block content %}
+<section class="container py-5" style="max-width:920px;">
+  <div class="text-center mb-4">
+    <div class="optiva-eyebrow justify-content-center"><i class="bi bi-truck"></i> LIVE STATUS</div>
+    <h1 class="display-5 fw-bold optiva-gradient-text mb-2">Track Your OPTIVA Order</h1>
+    <p class="text-secondary small">Enter your order number (for example <code>OPT-XXXXXXXX</code>) to inspect assembly &amp; delivery progress.</p>
+  </div>
+
+  <form method="get" class="optiva-glass p-4 mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label class="optiva-label">Order Number</label>
+        <input type="text" name="order_number" value="{{ order_number }}" class="optiva-input" placeholder="OPT-XXXXXXXX" required>
+      </div>
+      <div class="col-md-4">
+        <label class="optiva-label">Email (optional)</label>
+        <input type="email" name="email" value="{{ email }}" class="optiva-input" placeholder="you@domain.com">
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn-optiva w-100">Track Now</button>
+      </div>
+    </div>
+  </form>
+
+  {% if order %}
+  <div class="optiva-glass p-4 p-md-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-4 pb-3 border-bottom border-secondary border-opacity-25">
+      <div>
+        <h4 class="fw-bold text-white mb-1">{{ order.order_number }}</h4>
+        <div class="small text-muted">Tracking ID: <strong class="text-info">{{ order.tracking_number }}</strong> • Placed {{ order.created_at|date:"M d, Y" }}</div>
+      </div>
+      <div class="text-md-end">
+        <span class="optiva-chip">{{ order.get_status_display }}</span>
+        <div class="small text-muted mt-1">Total: {{ order.total_amount|inr }}</div>
+      </div>
+    </div>
+
+    <div class="optiva-timeline my-5">
+      <div class="optiva-timeline-step {% if order.progress_step >= 1 %}done{% endif %}"><div class="optiva-timeline-dot"><i class="bi bi-receipt"></i></div><div class="small text-silver">Pending</div></div>
+      <div class="optiva-timeline-step {% if order.progress_step >= 2 %}done{% endif %}"><div class="optiva-timeline-dot"><i class="bi bi-check2"></i></div><div class="small text-silver">Confirmed</div></div>
+      <div class="optiva-timeline-step {% if order.progress_step >= 3 %}done{% endif %}"><div class="optiva-timeline-dot"><i class="bi bi-cpu"></i></div><div class="small text-silver">Assembly</div></div>
+      <div class="optiva-timeline-step {% if order.progress_step >= 4 %}done{% endif %}"><div class="optiva-timeline-dot"><i class="bi bi-box-seam"></i></div><div class="small text-silver">Shipped</div></div>
+      <div class="optiva-timeline-step {% if order.progress_step >= 5 %}done{% endif %}"><div class="optiva-timeline-dot"><i class="bi bi-truck"></i></div><div class="small text-silver">Out</div></div>
+      <div class="optiva-timeline-step {% if order.progress_step >= 6 %}done{% endif %}"><div class="optiva-timeline-dot"><i class="bi bi-house-check"></i></div><div class="small text-silver">Delivered</div></div>
+    </div>
+
+    {% if order.estimated_delivery %}
+    <div class="small text-info mb-3"><i class="bi bi-calendar-check me-1"></i>Estimated Delivery: {{ order.estimated_delivery|date:"F d, Y" }}</div>
+    {% endif %}
+  </div>
+  {% elif searched %}
+  <div class="optiva-glass p-4 text-center text-secondary">
+    No order found matching <strong class="text-white">{{ order_number }}</strong>. Please check the number and try again.
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

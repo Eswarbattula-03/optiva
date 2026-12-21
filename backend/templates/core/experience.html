@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}3D Experience Studio — OPTIVA{% endblock %}
+{% block extra_js %}
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="text-center mb-4">
+    <div class="optiva-eyebrow justify-content-center"><i class="bi bi-badge-3d"></i> INTERACTIVE 3D LAB</div>
+    <h1 class="display-5 fw-bold optiva-gradient-text mb-2">Experience OPTIVA in 360°</h1>
+    <p class="text-secondary">Select any device below to rotate, switch titanium finishes, inspect hotspots, or view uploaded GLB/GLTF models.</p>
+  </div>
+
+  <!-- Device Switcher -->
+  <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+    {% for p in products_3d %}
+    <a href="?product={{ p.slug }}" class="btn-optiva-ghost btn-optiva-sm {% if active_product and active_product.id == p.id %}border-info text-white{% endif %}">
+      {{ p.name }}
+    </a>
+    {% endfor %}
+  </div>
+
+  {% if active_product %}
+  <div class="row g-4 align-items-center" data-viewer-wrapper>
+    <div class="col-lg-8">
+      {% with custom_model=active_product.primary_3d_model %}
+      {% if custom_model %}
+      <div class="optiva-3d-viewer p-0">
+        <model-viewer src="{{ custom_model.model_file.url }}"
+                      alt="{{ active_product.name }} 3D model"
+                      camera-controls auto-rotate ar shadow-intensity="1"
+                      style="width:100%;height:100%;background:transparent;">
+        </model-viewer>
+        <div class="position-absolute top-0 start-0 p-3">
+          <span class="optiva-chip">CUSTOM {{ custom_model.file_format|upper }}</span>
+        </div>
+      </div>
+      {% else %}
+      <div class="optiva-3d-viewer"
+           data-optiva-3d
+           data-archetype="{{ active_product.archetype }}"
+           data-accent="{{ active_product.primary_color }}"
+           data-finish="#c9ced6">
+        <div class="position-absolute top-0 start-0 p-3" style="z-index:10;">
+          <span class="optiva-chip"><i class="bi bi-badge-3d"></i> THREE.JS STUDIO</span>
+        </div>
+        <div class="optiva-hotspot-card d-none" data-hotspot-card></div>
+        <div class="optiva-3d-controls">
+          <button type="button" class="optiva-3d-btn active" data-3d-angle="reset">Auto Orbit</button>
+          <button type="button" class="optiva-3d-btn" data-3d-angle="front">Front</button>
+          <button type="button" class="optiva-3d-btn" data-3d-angle="side">Side</button>
+          <button type="button" class="optiva-3d-btn" data-3d-angle="top">Top</button>
+          <button type="button" class="optiva-3d-btn" data-3d-hotspot-next><i class="bi bi-bullseye me-1"></i>Hotspots</button>
+          <button type="button" class="optiva-3d-btn" data-3d-fullscreen><i class="bi bi-arrows-fullscreen"></i></button>
+        </div>
+      </div>
+      {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="col-lg-4">
+      <div class="optiva-glass p-4">
+        <div class="optiva-eyebrow mb-2">{{ active_product.category.name }}</div>
+        <h2 class="fw-bold text-white mb-2">{{ active_product.name }}</h2>
+        <p class="small text-secondary mb-3">{{ active_product.short_description }}</p>
+        <div class="fs-3 fw-bold text-white mb-4">{{ active_product.price|inr }}</div>
+
+        {% if active_product.available_finishes %}
+        <div class="mb-4">
+          <div class="small text-muted mb-2">Finish: <strong class="text-white" data-selected-finish-label>{{ active_product.available_finishes.0.name }}</strong></div>
+          <div class="d-flex gap-2">
+            {% for f in active_product.available_finishes %}
+            <button type="button" class="optiva-finish-dot {% if forloop.first %}active{% endif %}"
+                    style="background:{{ f.hex }};"
+                    data-3d-finish="{{ f.hex }}"
+                    data-finish-name="{{ f.name }}"
+                    title="{{ f.name }}"></button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <form action="{% url 'cart:add' active_product.id %}" method="post" data-ajax-cart class="d-grid gap-2 mb-3">
+          {% csrf_token %}
+          <input type="hidden" name="quantity" value="1">
+          <input type="hidden" name="selected_finish" value="{% if active_product.available_finishes %}{{ active_product.available_finishes.0.name }}{% endif %}" data-selected-finish-input>
+          <button type="submit" class="btn-optiva"><i class="bi bi-bag-plus"></i> Add to Bag</button>
+        </form>
+        <a href="{{ active_product.get_absolute_url }}" class="btn-optiva-ghost w-100">View Full Specs &amp; Gallery</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

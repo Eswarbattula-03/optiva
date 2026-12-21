@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Sign In — OPTIVA TECHNOLOGIES{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="mx-auto optiva-glass p-4 p-md-5" style="max-width:460px;">
+    <div class="text-center mb-4">
+      <div class="optiva-eyebrow justify-content-center">OPTIVA ID</div>
+      <h2 class="fw-bold text-white mb-1">Welcome Back</h2>
+      <p class="small text-secondary">Sign in to manage orders, wishlist, and spatial settings.</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger bg-danger bg-opacity-10 border-danger border-opacity-25 text-danger small py-2">
+        {{ form.non_field_errors.0 }}
+      </div>
+      {% endif %}
+      <div class="mb-3">
+        <label class="optiva-label">Username or Email</label>
+        {{ form.username }}
+      </div>
+      <div class="mb-3">
+        <label class="optiva-label">Password</label>
+        {{ form.password }}
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-4 small">
+        <a href="{% url 'accounts:password_reset' %}" class="text-info">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn-optiva w-100 mb-3">Sign In</button>
+    </form>
+    <p class="text-center small text-secondary mb-0">
+      New to OPTIVA? <a href="{% url 'accounts:register' %}" class="text-info fw-medium">Create an account</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

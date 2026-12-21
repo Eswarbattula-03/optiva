@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ mode }} Product — OPTIVA Admin{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "includes/admin_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-white mb-0">{{ mode }} Product</h2>
+        <a href="{% url 'analytics:manage_products' %}" class="btn-optiva-ghost btn-optiva-sm">Back</a>
+      </div>
+      <div class="optiva-glass p-4 p-md-5">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            {% for field in form %}
+            <div class="{% if field.name == 'description' or field.name == 'short_description' or field.name == 'tagline' %}col-12{% else %}col-md-6{% endif %}">
+              {% if field.field.widget.input_type == 'checkbox' %}
+              <div class="form-check mt-3">{{ field }} <label class="form-check-label small text-silver">{{ field.label }}</label></div>
+              {% else %}
+              <label class="optiva-label">{{ field.label }}</label>
+              {{ field }}
+              {% endif %}
+              {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn-optiva">Save Product</button>
+            {% if product %}<a href="{% url 'media_studio:product_media' product.id %}" class="btn-optiva-ghost">Manage Images &amp; 3D</a>{% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

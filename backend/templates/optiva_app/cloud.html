@@ -1,0 +1,70 @@
+{% extends "optiva_app/base_app.html" %}
+{% block title %}Cloud Files — OPTIVA App{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+  <div>
+    <h1 class="h2 fw-semibold mb-1">Cloud Vault</h1>
+    <p class="small mb-0" style="color:var(--app-text-secondary);">{{ total_used_mb }} MB used of 5 GB personal storage</p>
+  </div>
+  <div style="width:220px;">
+    <div class="progress" style="height:5px;background:var(--app-active-bg);">
+      <div class="progress-bar" style="width:{{ storage_pct }}%;background:var(--app-text);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Upload Card -->
+<div class="os-card mb-4">
+  <form method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+    {% csrf_token %}<input type="hidden" name="action" value="upload">
+    <div class="col-md-3"><label class="small mb-1 d-block" style="color:var(--app-text-muted);">Title</label><input name="title" class="os-input" placeholder="Project Brief"></div>
+    <div class="col-md-2"><label class="small mb-1 d-block" style="color:var(--app-text-muted);">Folder</label><select name="folder" class="os-input">{% for f in folders %}<option value="{{ f }}">{{ f }}</option>{% endfor %}</select></div>
+    <div class="col-md-5"><label class="small mb-1 d-block" style="color:var(--app-text-muted);">File (max 50 MB)</label><input type="file" name="file" class="os-input" required></div>
+    <div class="col-md-2"><button type="submit" class="os-btn w-100"><i class="bi bi-upload"></i> Upload</button></div>
+  </form>
+</div>
+
+<!-- Filters -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'optiva_app:cloud' %}" class="{% if not folder %}os-btn{% else %}os-btn-ghost{% endif %} os-btn-sm">All</a>
+    {% for f in folders %}
+    <a href="?folder={{ f }}" class="{% if folder == f %}os-btn{% else %}os-btn-ghost{% endif %} os-btn-sm">{{ f }}</a>
+    {% endfor %}
+  </div>
+  <form method="get" class="d-flex gap-2">
+    <input name="q" value="{{ q }}" class="os-input py-1 px-3" placeholder="Search files..." style="width:190px;">
+    <button type="submit" class="os-btn-ghost os-btn-sm">Find</button>
+  </form>
+</div>
+
+<div class="os-card p-2 overflow-auto">
+  <table class="os-table">
+    <thead><tr><th>Name</th><th>Folder</th><th>Type</th><th>Size</th><th>Uploaded</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      {% for f in files %}
+      <tr>
+        <td class="fw-medium">
+          <form method="post" class="d-inline me-2">{% csrf_token %}<input type="hidden" name="action" value="star"><input type="hidden" name="file_id" value="{{ f.id }}">
+            <button type="submit" class="btn btn-link p-0 border-0" style="color:var(--app-text);"><i class="bi {% if f.is_starred %}bi-star-fill{% else %}bi-star{% endif %}"></i></button>
+          </form>
+          {{ f.title }}
+        </td>
+        <td><span class="os-pill">{{ f.folder }}</span></td>
+        <td style="color:var(--app-text-muted);">{{ f.file_ext|default:"FILE" }}</td>
+        <td>{{ f.human_size }}</td>
+        <td style="color:var(--app-text-muted);">{{ f.uploaded_at|date:"M d, Y" }}</td>
+        <td class="text-end text-nowrap">
+          <a href="{% url 'optiva_app:cloud_download' f.id %}" class="os-btn-ghost os-btn-sm me-1"><i class="bi bi-download"></i></a>
+          <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="file_id" value="{{ f.id }}">
+            <button type="submit" class="os-btn-ghost os-btn-sm"><i class="bi bi-trash3"></i></button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center py-4" style="color:var(--app-text-muted);">Your cloud vault is empty. Upload a document, image, video, or 3D model above.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Manage Categories — OPTIVA Admin{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "includes/admin_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <h2 class="fw-bold text-white mb-4">Categories</h2>
+      <div class="row g-4">
+        <div class="col-md-7">
+          <div class="optiva-glass p-3">
+            <table class="optiva-table">
+              <thead><tr><th>Name</th><th>Products</th><th></th></tr></thead>
+              <tbody>
+                {% for c in categories %}
+                <tr>
+                  <td class="text-white fw-semibold">{{ c.name }}</td>
+                  <td>{{ c.product_count }}</td>
+                  <td class="text-end">
+                    <form action="{% url 'analytics:category_delete' c.id %}" method="post">{% csrf_token %}<button type="submit" class="btn btn-link text-danger p-0 small">Delete</button></form>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="optiva-glass p-4">
+            <h6 class="text-white fw-bold mb-3">Add Category</h6>
+            <form method="post" enctype="multipart/form-data">
+              {% csrf_token %}
+              {% for field in form %}
+              <div class="mb-2">
+                {% if field.field.widget.input_type == 'checkbox' %}
+                <div class="form-check">{{ field }} <label class="form-check-label small text-silver">{{ field.label }}</label></div>
+                {% else %}
+                <label class="optiva-label">{{ field.label }}</label>{{ field }}
+                {% endif %}
+              </div>
+              {% endfor %}
+              <button type="submit" class="btn-optiva btn-optiva-sm w-100 mt-3">Create Category</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

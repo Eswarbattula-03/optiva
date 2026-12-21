@@ -1,0 +1,78 @@
+{% extends "optiva_app/base_app.html" %}
+{% block title %}Devices — OPTIVA App{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+  <div>
+    <h1 class="h2 fw-semibold mb-1">OPTIVA Devices</h1>
+    <p class="small mb-0" style="color:var(--app-text-secondary);">Manage Vision connectivity, optical calibration, battery status, and firmware.</p>
+  </div>
+  <button class="os-btn os-btn-sm" data-bs-toggle="modal" data-bs-target="#pairModal"><i class="bi bi-plus"></i> Pair Device</button>
+</div>
+
+<div class="row g-3">
+  {% for d in devices %}
+  <div class="col-md-6 col-xl-4">
+    <div class="os-card h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <span class="os-pill">
+          <span class="os-dot {% if d.status == 'connected' %}os-dot-on{% elif d.status == 'standby' %}os-dot-standby{% else %}os-dot-off{% endif %}"></span>
+          {{ d.get_status_display }}
+        </span>
+        <span class="small" style="color:var(--app-text-muted);">{{ d.get_device_type_display }}</span>
+      </div>
+      <h5 class="fw-medium mb-1">{{ d.name }}</h5>
+      <div class="small mb-4" style="color:var(--app-text-muted);">{{ d.serial_number }} · v{{ d.firmware_version }}</div>
+
+      <div class="row g-2 mb-4 small">
+        <div class="col-6">
+          <div class="p-2 rounded-3" style="background:var(--app-active-bg);">
+            <div style="color:var(--app-text-muted);font-size:0.7rem;">Battery</div>
+            <div class="fw-semibold">{{ d.battery_level }}%</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="p-2 rounded-3" style="background:var(--app-active-bg);">
+            <div style="color:var(--app-text-muted);font-size:0.7rem;">Wi-Fi 7 Signal</div>
+            <div class="fw-semibold">{{ d.signal_strength }}%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-auto d-flex flex-wrap gap-2">
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle"><input type="hidden" name="device_id" value="{{ d.id }}">
+          <button type="submit" class="os-btn os-btn-sm">{% if d.status == 'connected' %}Standby{% else %}Connect{% endif %}</button>
+        </form>
+        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="calibrate"><input type="hidden" name="device_id" value="{{ d.id }}">
+          <button type="submit" class="os-btn-ghost os-btn-sm">Calibrate</button>
+        </form>
+        <form method="post" class="ms-auto">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="device_id" value="{{ d.id }}">
+          <button type="submit" class="os-btn-ghost os-btn-sm" title="Unpair"><i class="bi bi-trash3"></i></button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Pair New Device Modal -->
+<div class="modal fade" id="pairModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4" style="background:var(--app-surface);color:var(--app-text);border:1px solid var(--app-border);">
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="pair">
+        <div class="modal-header border-bottom" style="border-color:var(--app-border)!important;">
+          <h6 class="modal-title">Pair New OPTIVA Device</h6>
+          <button type="button" class="btn-close" style="filter:invert(0.6);" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body d-flex flex-column gap-3">
+          <div><label class="small mb-1 d-block" style="color:var(--app-text-secondary);">Device Name</label><input name="name" class="os-input" placeholder="e.g. Studio Vision Pro" required></div>
+          <div><label class="small mb-1 d-block" style="color:var(--app-text-secondary);">Device Type</label><select name="device_type" class="os-input">{% for v, l in device_types %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+        </div>
+        <div class="modal-footer border-top" style="border-color:var(--app-border)!important;">
+          <button type="submit" class="os-btn os-btn-sm">Pair Now</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Payment Successful — OPTIVA{% endblock %}
+{% block content %}
+<section class="container py-5 text-center" style="max-width:580px;">
+  <div class="optiva-glass-lg p-5">
+    <i class="bi bi-patch-check-fill text-success" style="font-size:3.5rem;"></i>
+    <h2 class="fw-bold text-white mt-3 mb-2">Payment Verified</h2>
+    <p class="text-secondary small mb-4">Your payment for order <strong class="text-info">{{ order.order_number }}</strong> ({{ order.total_amount|inr }}) has been cryptographically verified.</p>
+    <div class="d-flex justify-content-center gap-2">
+      <a href="{% url 'orders:confirmation' order.order_number %}" class="btn-optiva">View Confirmation</a>
+      <a href="{% url 'orders:tracking' %}?order_number={{ order.order_number }}" class="btn-optiva-ghost">Track Order</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

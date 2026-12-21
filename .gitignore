@@ -1,0 +1,53 @@
+# =====================================================
+# OPTIVA Monorepo — Root .gitignore
+# =====================================================
+
+# Secrets & environment files (never commit!)
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Local databases & backups
+db.sqlite3
+*.sqlite3
+*.sqlite3-journal
+*.dump
+*.sql
+backups/
+
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+staticfiles/
+*.log
+
+# Node / React Native / Expo
+node_modules/
+.expo/
+.expo-shared/
+dist/
+web-build/
+.expo-ios-check/
+*backup*.json
+
+# Native signing keys & store credentials
+google-play-key.json
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+*.pem
+
+# User cloud vault runtime uploads
+backend/media/cloud_vault/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

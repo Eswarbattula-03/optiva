@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Categories — OPTIVA TECHNOLOGIES{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="text-center mb-5">
+    <div class="optiva-eyebrow justify-content-center"><i class="bi bi-grid"></i> CATEGORIES</div>
+    <h1 class="display-4 fw-bold optiva-gradient-text mb-2">Every Dimension of OPTIVA</h1>
+    <p class="text-secondary">Browse spatial computing hardware grouped by discipline.</p>
+  </div>
+  <div class="row g-4">
+    {% for cat in categories %}
+    <div class="col-md-6 col-lg-4">
+      <a href="{{ cat.get_absolute_url }}" class="optiva-product-card text-decoration-none">
+        <div class="optiva-product-media" style="aspect-ratio:16/10;">
+          {% if cat.image %}<img src="{{ cat.image.url }}" alt="{{ cat.name }}">{% endif %}
+          <div class="position-absolute w-100 h-100" style="top:0;left:0;background:linear-gradient(180deg,transparent 25%,rgba(3,4,8,0.94));"></div>
+          <div class="position-absolute top-0 end-0 p-3">
+            <span class="optiva-chip optiva-chip-dark">{{ cat.active_count }} Device{{ cat.active_count|pluralize }}</span>
+          </div>
+          <div class="position-absolute bottom-0 start-0 p-4">
+            <i class="bi {{ cat.icon_class }} text-info fs-3 mb-2 d-block"></i>
+            <h4 class="fw-bold text-white mb-1">{{ cat.name }}</h4>
+            <p class="small text-secondary mb-0">{{ cat.tagline }}</p>
+          </div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

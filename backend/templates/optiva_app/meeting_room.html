@@ -1,0 +1,26 @@
+{% extends "optiva_app/base_app.html" %}
+{% block title %}{{ room.title }} — OPTIVA Meeting{% endblock %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
+  <div>
+    <h1 class="h4 fw-semibold mb-0">{{ room.title }}</h1>
+    <div class="small" style="color:var(--app-text-muted);">Room Code: <strong>{{ room.room_code }}</strong> · <span id="meeting-status">Requesting camera &amp; microphone...</span></div>
+  </div>
+  <a href="{% url 'optiva_app:meetings' %}" class="os-btn-ghost os-btn-sm">Leave Room</a>
+</div>
+
+<div class="meeting-stage mb-3">
+  <video id="meeting-local-video" autoplay muted playsinline></video>
+  <div id="meeting-cam-placeholder" class="text-center p-4" style="color:#a1a1aa;">
+    <i class="bi bi-camera-video fs-1 d-block mb-2"></i>
+    <div class="small">Allow camera &amp; microphone access to start preview</div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-center gap-2">
+  <button type="button" id="meeting-mic-btn" class="os-btn-ghost"><i class="bi bi-mic"></i></button>
+  <button type="button" id="meeting-cam-btn" class="os-btn-ghost"><i class="bi bi-camera-video"></i></button>
+  <button type="button" id="meeting-share-btn" class="os-btn-ghost"><i class="bi bi-display"></i> Share Screen</button>
+  <a href="{% url 'optiva_app:meetings' %}" class="os-btn"><i class="bi bi-telephone-x"></i> End</a>
+</div>
+{% endblock %}

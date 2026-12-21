@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+{% load static optiva_tags %}
+{% block title %}{{ product.name }} — OPTIVA{% endblock %}
+{% block extra_js %}
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+<script src="{% static 'js/cinema.js' %}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const mainImg = document.getElementById("optiva-gallery-main");
+  document.querySelectorAll("[data-thumb-src]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (mainImg) {
+        mainImg.style.opacity = "0.25";
+        setTimeout(() => { mainImg.src = btn.dataset.thumbSrc; mainImg.style.opacity = "1"; }, 180);
+      }
+      document.querySelectorAll("[data-thumb-src]").forEach(b => b.classList.remove("border-light"));
+      btn.classList.add("border-light");
+    });
+  });
+
+  const framesEl = document.getElementById("frames-360-data");
+  const frameImg = document.getElementById("frame-360-img");
+  const frameSlider = document.getElementById("frame-360-slider");
+  if (framesEl && frameImg && frameSlider) {
+    const urls = JSON.parse(framesEl.textContent);
+    if (urls.length) {
+      frameSlider.max = urls.length - 1;
+      frameSlider.addEventListener("input", () => {
+        frameImg.src = urls[parseInt(frameSlider.value, 10)] || urls[0];
+      });
+    }
+  }
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div data-viewer-wrapper>
+  <div class="optiva-subnav">
+    <div class="container optiva-subnav-inner">
+      <div class="optiva-subnav-title">{{ product.name }}</div>
+      <div class="optiva-subnav-links">
+        <a href="#pd-hero">Overview</a>
+        <a href="#pd-story">Design</a>
+        <a href="#pd-gallery">Gallery</a>
+        <a href="#pd-3d">3D Study</a>
+        <a href="#pd-specs">Specifications</a>
+        <a href="#pd-reviews">Reviews</a>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="small text-white d-none d-md-inline">{{ product.price|inr }}</span>
+        <a href="#pd-buy" class="btn-optiva-white btn-optiva-sm">Buy</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="cinema-opening" id="pd-hero" style="min-height:84vh;">
+    <div class="cinema-opening-media">
+      {% with img=product.primary_image %}{% if img %}<img src="{{ img.image.url }}" alt="{{ product.name }}">{% endif %}{% endwith %}
+    </div>
+    <div class="cinema-opening-vignette"></div>
+    <div class="cinema-opening-content">
+      <span class="optiva-eyebrow cinema-opening-kicker">{{ product.category.name }}</span>
+      <h1 class="optiva-mega-title mb-3 cinema-opening-title">{{ product.name }}</h1>
+      <p class="optiva-lead mx-auto mb-4 cinema-opening-sub" style="color:#d4d4d8;max-width:580px;">{{ product.tagline|default:product.short_description }}</p>
+      <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 cinema-opening-actions">
+        <span class="fs-5 text-white me-2">{{ product.price|inr }}</span>
+        <a href="#pd-buy" class="btn-optiva-white">Configure</a>
+        <a href="#pd-3d" class="btn-optiva-ghost">View in 3D</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Design Story -->
+  <section class="chapter-light py-5" id="pd-story">
+    <div class="container py-5">
+      <div class="row g-5 align-items-center reveal-up">
+        <div class="col-lg-6">
+          <span class="optiva-eyebrow optiva-eyebrow-dark">Design &amp; Craft</span>
+          <h2 class="optiva-chapter-title mb-4" style="color:#1d1d1f;">Engineered without compromise.</h2>
+          <p class="optiva-lead mb-4" style="color:#515154;">{{ product.description }}</p>
+          <div class="d-flex flex-wrap gap-5 pt-3 border-top">
+            <div><div class="fs-4 fw-medium" style="color:#1d1d1f;">{{ product.weight }}</div><div class="small" style="color:#71717a;">Weight</div></div>
+            <div><div class="fs-4 fw-medium" style="color:#1d1d1f;">{{ product.release_year }}</div><div class="small" style="color:#71717a;">Series</div></div>
+            <div><div class="fs-4 fw-medium" style="color:#1d1d1f;">{{ product.average_rating|default:"5.0" }}</div><div class="small" style="color:#71717a;">Rating</div></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="p-4 p-md-5 rounded-4" style="background:#ffffff;border:1px solid rgba(0,0,0,0.06);">
+            <span class="optiva-eyebrow optiva-eyebrow-dark mb-3">Highlights</span>
+            <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+              {% for h in product.highlights %}
+              <li class="d-flex gap-3 align-items-start pb-2 border-bottom border-light">
+                <i class="bi bi-check2" style="color:#1d1d1f;"></i>
+                <span style="color:#1d1d1f;">{{ h }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery & Films -->
+  <section class="chapter-dark py-5" id="pd-gallery">
+    <div class="container py-5">
+      <div class="text-center mb-5 reveal-up">
+        <span class="optiva-eyebrow">Gallery</span>
+        <h2 class="optiva-chapter-title">Closer inspection.</h2>
+      </div>
+      <div class="rounded-4 overflow-hidden mb-3" style="background:#050506;border:1px solid rgba(255,255,255,0.08);aspect-ratio:16/9;">
+        {% with img=product.primary_image %}{% if img %}<img id="optiva-gallery-main" src="{{ img.image.url }}" class="w-100 h-100" style="object-fit:cover;transition:opacity 0.25s ease;" alt="{{ product.name }}">{% endif %}{% endwith %}
+      </div>
+      <div class="d-flex justify-content-center gap-3 overflow-auto pb-2">
+        {% for img in product.images.all %}
+        <button type="button" data-thumb-src="{{ img.image.url }}" class="p-0 bg-transparent rounded-3 overflow-hidden border {% if forloop.first %}border-light{% else %}border-secondary border-opacity-25{% endif %}" style="width:128px;height:78px;flex-shrink:0;">
+          <img src="{{ img.image.url }}" class="w-100 h-100" style="object-fit:cover;" alt="{{ img.alt_text }}">
+        </button>
+        {% endfor %}
+      </div>
+
+      {% if product.videos.exists %}
+      <div class="mt-5 pt-4">
+        <h3 class="h2 text-white text-center mb-4">Film</h3>
+        <div class="row g-4 justify-content-center">
+          {% for v in product.videos.all %}
+          <div class="col-lg-10">
+            <div class="optiva-glass p-3">
+              <div class="small text-secondary mb-2 px-1">{{ v.title }}</div>
+              {% if v.video_file %}
+              <video controls class="w-100 rounded-3" {% if v.poster_image %}poster="{{ v.poster_image.url }}"{% endif %}>
+                <source src="{{ v.video_file.url }}" type="video/mp4">
+              </video>
+              {% elif v.external_url %}
+              <div class="ratio ratio-16x9"><iframe src="{{ v.external_url }}" allowfullscreen class="rounded-3"></iframe></div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- 3D Studio -->
+  <section class="chapter-obsidian py-5" id="pd-3d">
+    <div class="container py-5">
+      <div class="text-center mb-5 reveal-up">
+        <span class="optiva-eyebrow">Three-Dimensional Study</span>
+        <h2 class="optiva-chapter-title mb-2">Every angle.</h2>
+        <p class="small" style="color:#a1a1aa;">Drag to rotate • Scroll to zoom</p>
+      </div>
+      {% if primary_model %}
+      <div class="optiva-3d-viewer p-0 mb-4">
+        <model-viewer src="{{ primary_model.model_file.url }}" alt="{{ product.name }}" camera-controls auto-rotate ar shadow-intensity="1" style="width:100%;height:100%;"></model-viewer>
+      </div>
+      {% else %}
+      <div class="optiva-3d-viewer mb-4"
+           data-optiva-3d
+           data-archetype="{{ product.archetype }}"
+           data-finish="{% if product.available_finishes %}{{ product.available_finishes.0.hex }}{% else %}#c4c4c9{% endif %}">
+        <div class="optiva-hotspot-card d-none" data-hotspot-card></div>
+        <div class="optiva-3d-controls">
+          <button type="button" class="optiva-3d-btn active" data-3d-angle="reset">Orbit</button>
+          <button type="button" class="optiva-3d-btn" data-3d-angle="front">Front</button>
+          <button type="button" class="optiva-3d-btn" data-3d-angle="side">Side</button>
+          <button type="button" class="optiva-3d-btn" data-3d-angle="top">Top</button>
+          <button type="button" class="optiva-3d-btn" data-3d-hotspot-next>Detail</button>
+          <button type="button" class="optiva-3d-btn" data-3d-fullscreen><i class="bi bi-arrows-fullscreen"></i></button>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if frames_360_urls %}
+      {{ frames_360_urls|json_script:"frames-360-data" }}
+      <div class="optiva-glass p-4 text-center mt-4">
+        <span class="optiva-eyebrow mb-2">360° Sequence</span>
+        <img id="frame-360-img" src="{{ frames_360_urls.0 }}" class="w-100 rounded-3 mb-3" style="max-height:420px;object-fit:contain;" alt="360 view">
+        <input type="range" id="frame-360-slider" class="form-range" min="0" max="0" value="0">
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Configure & Buy -->
+  <section class="chapter-dark py-5" id="pd-buy">
+    <div class="container py-4">
+      <div class="optiva-glass-lg p-4 p-lg-5 reveal-up">
+        <div class="row g-5 align-items-center">
+          <div class="col-lg-6">
+            <span class="optiva-eyebrow">Configure</span>
+            <h2 class="display-5 fw-medium text-white mb-2">{{ product.name }}</h2>
+            <p class="small mb-4" style="color:#a1a1aa;">{{ product.short_description }}</p>
+            <div class="d-flex align-items-baseline gap-3 mb-4">
+              <span class="display-5 fw-medium text-white">{{ product.price|inr }}</span>
+              {% if product.compare_at_price %}<span class="text-secondary text-decoration-line-through">{{ product.compare_at_price|inr }}</span>{% endif %}
+            </div>
+            {% if product.available_finishes %}
+            <div class="mb-4">
+              <div class="small mb-2" style="color:#a1a1aa;">Finish: <span class="text-white" data-selected-finish-label>{{ product.available_finishes.0.name }}</span></div>
+              <div class="d-flex gap-2">
+                {% for f in product.available_finishes %}
+                <button type="button" class="optiva-finish-dot {% if forloop.first %}active{% endif %}" style="background:{{ f.hex }};" data-3d-finish="{{ f.hex }}" data-finish-name="{{ f.name }}" title="{{ f.name }}"></button>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+            <div class="small">{% if product.in_stock %}<span style="color:#a1a1aa;">In stock — {{ product.stock }} available</span>{% else %}<span class="text-danger">Currently unavailable</span>{% endif %}</div>
+          </div>
+          <div class="col-lg-6">
+            <form action="{% url 'cart:add' product.id %}" method="post" class="d-grid gap-3">
+              {% csrf_token %}
+              <input type="hidden" name="selected_finish" value="{% if product.available_finishes %}{{ product.available_finishes.0.name }}{% endif %}" data-selected-finish-input>
+              <div class="d-flex gap-3">
+                <input type="number" name="quantity" value="1" min="1" max="{{ product.stock|default:1 }}" class="optiva-input" style="max-width:96px;">
+                <button type="submit" class="btn-optiva-white flex-grow-1" {% if not product.in_stock %}disabled{% endif %}>Add to bag</button>
+              </div>
+              {% if product.in_stock %}<button type="submit" name="buy_now" value="1" class="btn-optiva-ghost w-100">Buy now</button>{% endif %}
+            </form>
+            <div class="d-flex gap-2 mt-3">
+              <button type="button" class="btn-optiva-ghost btn-optiva-sm flex-grow-1" data-wishlist-toggle="{% url 'cart:toggle_wishlist' product.id %}"><i class="bi {% if in_wishlist %}bi-heart-fill{% else %}bi-heart{% endif %}"></i> Wishlist</button>
+              <a href="{% url 'products:toggle_compare' product.id %}" class="btn-optiva-ghost btn-optiva-sm flex-grow-1">Compare</a>
+            </div>
+            <div class="pt-4 mt-4 border-top border-secondary border-opacity-25 small d-flex flex-column gap-2" style="color:#a1a1aa;">
+              <div>Complimentary insured delivery above ₹25,000</div>
+              <div>{{ product.warranty }}</div>
+              <div>Razorpay (UPI / Card / NetBanking) &amp; Cash on Delivery</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tech Specs Ledger -->
+  <section class="chapter-light py-5" id="pd-specs">
+    <div class="container py-5" style="max-width:920px;">
+      <div class="text-center mb-5 reveal-up">
+        <span class="optiva-eyebrow optiva-eyebrow-dark">Technical Specifications</span>
+        <h2 class="optiva-chapter-title" style="color:#1d1d1f;">By the numbers.</h2>
+      </div>
+      <div class="p-4 p-md-5 rounded-4" style="background:#ffffff;border:1px solid rgba(0,0,0,0.06);">
+        <table class="optiva-table optiva-table-light">
+          <tbody>
+            {% for key, val in product.specifications.items %}
+            <tr><th style="width:38%;">{{ key }}</th><td class="fw-medium">{{ val }}</td></tr>
+            {% endfor %}
+            <tr><th>Weight</th><td class="fw-medium">{{ product.weight }}</td></tr>
+            <tr><th>SKU</th><td class="fw-medium">{{ product.sku }}</td></tr>
+            <tr><th>Warranty</th><td class="fw-medium">{{ product.warranty }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <section class="chapter-dark py-5" id="pd-reviews">
+    <div class="container py-5">
+      <div class="row g-5">
+        <div class="col-lg-7">
+          <h3 class="h2 text-white mb-4">Reviews ({{ product.review_count }})</h3>
+          {% for r in reviews %}
+          <div class="optiva-glass p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong class="text-white">{{ r.title }}</strong>
+              <span class="small" style="color:#a1a1aa;">{{ r.rating }} / 5</span>
+            </div>
+            <p class="small mb-2" style="color:#d4d4d8;">{{ r.comment }}</p>
+            <div class="small" style="color:#71717a;">{{ r.user.get_full_name|default:r.user.username }} • {{ r.created_at|date:"M d, Y" }}</div>
+          </div>
+          {% empty %}
+          <div class="optiva-glass p-4 small" style="color:#a1a1aa;">No reviews yet.</div>
+          {% endfor %}
+        </div>
+        <div class="col-lg-5">
+          <div class="optiva-glass p-4">
+            <h5 class="text-white mb-3">Write a review</h5>
+            {% if user.is_authenticated %}
+            <form action="{% url 'products:add_review' product.slug %}" method="post">
+              {% csrf_token %}
+              {% for field in review_form %}<div class="mb-3"><label class="optiva-label">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+              <button type="submit" class="btn-optiva-white btn-optiva-sm w-100">Publish</button>
+            </form>
+            {% else %}
+            <p class="small mb-3" style="color:#a1a1aa;">Sign in to share your experience.</p>
+            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn-optiva-white btn-optiva-sm">Sign in</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if related_products %}
+      <div class="mt-5 pt-5 border-top border-secondary border-opacity-25">
+        <h3 class="h2 text-white mb-4">Related</h3>
+        <div class="row g-4">
+          {% for rp in related_products %}<div class="col-md-6 col-lg-3">{% include "includes/product_card.html" with product=rp %}</div>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

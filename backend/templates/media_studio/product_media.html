@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Media — {{ product.name }} — OPTIVA Studio{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "includes/admin_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <div class="optiva-eyebrow mb-1">PRODUCT MEDIA EDITOR</div>
+          <h2 class="fw-bold text-white mb-0">{{ product.name }}</h2>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{{ product.get_absolute_url }}" class="btn-optiva-ghost btn-optiva-sm">Preview Live</a>
+          <a href="{% url 'media_studio:home' %}" class="btn-optiva-ghost btn-optiva-sm">All Products</a>
+        </div>
+      </div>
+
+      <!-- Multiple Images Upload -->
+      <div class="optiva-glass p-4 mb-4">
+        <h5 class="fw-bold text-white mb-3"><i class="bi bi-images text-info me-2"></i>Product Gallery Images</h5>
+        <form method="post" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 mb-4">
+          {% csrf_token %}<input type="hidden" name="action" value="upload_images">
+          <input type="file" name="images" multiple accept="image/*" class="optiva-input" style="max-width:340px;" required>
+          <button type="submit" class="btn-optiva btn-optiva-sm">Upload Photos</button>
+        </form>
+        <div class="row g-3">
+          {% for img in product.images.all %}
+          <div class="col-6 col-md-4">
+            <div class="p-2 rounded-3 border {% if img.is_primary %}border-info{% else %}border-secondary border-opacity-25{% endif %}">
+              <img src="{{ img.image.url }}" class="w-100 rounded-2 mb-2" style="height:120px;object-fit:cover;">
+              <div class="d-flex justify-content-between align-items-center small">
+                {% if img.is_primary %}<span class="text-info fw-semibold">Primary</span>
+                {% else %}<form action="{% url 'media_studio:set_primary_image' img.id %}" method="post">{% csrf_token %}<button class="btn btn-link text-silver p-0 small">Set Primary</button></form>{% endif %}
+                <form action="{% url 'media_studio:delete_image' img.id %}" method="post">{% csrf_token %}<button class="btn btn-link text-danger p-0 small">Delete</button></form>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Demo Video Upload -->
+      <div class="optiva-glass p-4 mb-4">
+        <h5 class="fw-bold text-white mb-3"><i class="bi bi-play-btn text-info me-2"></i>Demonstration Videos</h5>
+        <form method="post" enctype="multipart/form-data" class="row g-2 mb-3">
+          {% csrf_token %}<input type="hidden" name="action" value="upload_video">
+          <div class="col-md-4"><input type="text" name="title" class="optiva-input" placeholder="Video title" required></div>
+          <div class="col-md-4"><input type="file" name="video_file" accept="video/mp4,video/webm,video/quicktime" class="optiva-input"></div>
+          <div class="col-md-4"><input type="url" name="external_url" class="optiva-input" placeholder="Or embed URL"></div>
+          <div class="col-12"><button type="submit" class="btn-optiva btn-optiva-sm">Add Video</button></div>
+        </form>
+        {% for v in product.videos.all %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-top border-secondary border-opacity-25 small">
+          <span class="text-white">{{ v.title }}</span>
+          <form action="{% url 'media_studio:delete_video' v.id %}" method="post">{% csrf_token %}<button class="btn btn-link text-danger p-0 small">Delete</button></form>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- 3D Model Upload (GLB/GLTF) -->
+      <div class="optiva-glass p-4 mb-4">
+        <h5 class="fw-bold text-white mb-3"><i class="bi bi-badge-3d text-info me-2"></i>Interactive 3D Models (.GLB / .GLTF)</h5>
+        <form method="post" enctype="multipart/form-data" class="row g-2 mb-3">
+          {% csrf_token %}<input type="hidden" name="action" value="upload_3d_model">
+          <div class="col-md-5"><input type="text" name="title" class="optiva-input" placeholder="Model label" required></div>
+          <div class="col-md-5"><input type="file" name="model_file" accept=".glb,.gltf" class="optiva-input" required></div>
+          <div class="col-md-2"><button type="submit" class="btn-optiva btn-optiva-sm w-100">Upload</button></div>
+        </form>
+        {% for m in product.models_3d.all %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-top border-secondary border-opacity-25 small">
+          <span class="text-white">{{ m.title }} <span class="optiva-chip ms-2">{{ m.file_format|upper }}</span></span>
+          <form action="{% url 'media_studio:delete_3d_model' m.id %}" method="post">{% csrf_token %}<button class="btn btn-link text-danger p-0 small">Delete</button></form>
+        </div>
+        {% empty %}
+        <div class="small text-secondary">No custom GLB uploaded — storefront automatically displays our sculpted interactive Three.js <code>{{ product.archetype }}</code> model!</div>
+        {% endfor %}
+      </div>
+
+      <!-- 360° Frame Sequence Upload -->
+      <div class="optiva-glass p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-white mb-0"><i class="bi bi-arrow-repeat text-info me-2"></i>360° Image Sequence ({{ product.frames_360.count }} frames)</h5>
+          {% if product.frames_360.exists %}
+          <form action="{% url 'media_studio:clear_frames_360' product.id %}" method="post">{% csrf_token %}<button class="btn-optiva-ghost btn-optiva-sm text-danger">Clear Sequence</button></form>
+          {% endif %}
+        </div>
+        <form method="post" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
+          {% csrf_token %}<input type="hidden" name="action" value="upload_frames_360">
+          <input type="file" name="frames" multiple accept="image/*" class="optiva-input" style="max-width:340px;" required>
+          <button type="submit" class="btn-optiva btn-optiva-sm">Upload Sequence</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

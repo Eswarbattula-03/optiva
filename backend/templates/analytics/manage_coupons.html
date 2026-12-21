@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}Coupons — OPTIVA Admin{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "includes/admin_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <h2 class="fw-bold text-white mb-4">Coupon Management</h2>
+      <div class="optiva-glass p-4 mb-4">
+        <form method="post" class="row g-3 align-items-end">
+          {% csrf_token %}
+          <div class="col-md-3"><label class="optiva-label">Code</label><input type="text" name="code" class="optiva-input" placeholder="OPTIVA20" required></div>
+          <div class="col-md-2"><label class="optiva-label">Type</label><select name="discount_type" class="optiva-input"><option value="percent">%</option><option value="fixed">₹</option></select></div>
+          <div class="col-md-2"><label class="optiva-label">Value</label><input type="number" step="0.01" name="discount_value" class="optiva-input" value="10" required></div>
+          <div class="col-md-3"><label class="optiva-label">Min Order ₹</label><input type="number" name="min_order_amount" class="optiva-input" value="10000"></div>
+          <div class="col-md-2"><button type="submit" class="btn-optiva btn-optiva-sm w-100">Save</button></div>
+          <div class="col-12"><input type="text" name="description" class="optiva-input" placeholder="Offer description shown to customers"></div>
+        </form>
+      </div>
+      <div class="optiva-glass p-3 overflow-auto">
+        <table class="optiva-table">
+          <thead><tr><th>Code</th><th>Discount</th><th>Min Order</th><th>Used</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for c in coupons %}
+            <tr>
+              <td class="text-info fw-bold">{{ c.code }}</td>
+              <td>{% if c.discount_type == "percent" %}{{ c.discount_value }}%{% else %}{{ c.discount_value|inr }}{% endif %}</td>
+              <td>{{ c.min_order_amount|inr }}</td>
+              <td>{{ c.used_count }}</td>
+              <td>{% if c.is_active %}<span class="text-success">Active</span>{% else %}<span class="text-muted">Paused</span>{% endif %}</td>
+              <td class="text-end">
+                <form action="{% url 'analytics:toggle_coupon' c.id %}" method="post">{% csrf_token %}<button type="submit" class="btn-optiva-ghost btn-optiva-sm py-1">{% if c.is_active %}Pause{% else %}Activate{% endif %}</button></form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

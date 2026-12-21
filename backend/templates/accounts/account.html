@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load optiva_tags %}
+{% block title %}My Account — OPTIVA TECHNOLOGIES{% endblock %}
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <div class="optiva-eyebrow">OPTIVA ACCOUNT</div>
+      <h1 class="display-6 fw-bold text-white mb-1">Hello, {{ user.first_name|default:user.username }}</h1>
+      <div class="small text-secondary">
+        {{ user.email }} •
+        {% if profile.email_verified %}
+        <span class="text-success"><i class="bi bi-patch-check-fill"></i> Email Verified</span>
+        {% else %}
+        <span class="text-warning"><i class="bi bi-exclamation-circle"></i> Unverified</span>
+        <a href="{% url 'accounts:resend_verification' %}" class="text-info ms-2">Resend link</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'orders:history' %}" class="btn-optiva-ghost btn-optiva-sm"><i class="bi bi-box-seam"></i> Orders</a>
+      <a href="{% url 'accounts:addresses' %}" class="btn-optiva-ghost btn-optiva-sm"><i class="bi bi-geo-alt"></i> Addresses</a>
+      <a href="{% url 'accounts:logout' %}" class="btn-optiva-ghost btn-optiva-sm text-danger">Sign Out</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="optiva-stat"><div class="small text-muted">Total Orders</div><div class="optiva-stat-value">{{ total_orders }}</div></div></div>
+    <div class="col-md-4"><div class="optiva-stat"><div class="small text-muted">Saved Wishlist</div><div class="optiva-stat-value">{{ total_wishlist }}</div></div></div>
+    <div class="col-md-4"><div class="optiva-stat"><div class="small text-muted">Saved Addresses</div><div class="optiva-stat-value">{{ addresses|length }}</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="optiva-glass p-4">
+        <h5 class="fw-bold text-white mb-3">Profile &amp; Settings</h5>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3">
+            {% if field.name == 'newsletter_opt_in' %}
+            <div class="form-check">
+              {{ field }}
+              <label class="form-check-label small text-silver" for="{{ field.id_for_label }}">Receive OPTIVA launch emails</label>
+            </div>
+            {% else %}
+            <label class="optiva-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% endif %}
+            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+          </div>
+          {% endfor %}
+          <button type="submit" class="btn-optiva btn-optiva-sm w-100">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="optiva-glass p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-white mb-0">Recent Orders</h5>
+          <a href="{% url 'orders:history' %}" class="small text-info">View All</a>
+        </div>
+        {% if recent_orders %}
+        <div class="table-responsive">
+          <table class="optiva-table">
+            <thead><tr><th>Order #</th><th>Total</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {% for o in recent_orders %}
+              <tr>
+                <td class="text-white fw-medium">{{ o.order_number }}</td>
+                <td>{{ o.total_amount|inr }}</td>
+                <td><span class="optiva-chip optiva-chip-dark">{{ o.get_status_display }}</span></td>
+                <td class="text-end"><a href="{% url 'orders:tracking' %}?order_number={{ o.order_number }}" class="small text-info">Track</a></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="small text-secondary mb-0">You haven’t placed an order yet. <a href="{% url 'products:list' %}" class="text-info">Explore OPTIVA hardware</a>.</p>
+        {% endif %}
+      </div>
+
+      <div class="optiva-glass p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-white mb-0">Wishlist Preview</h5>
+          <a href="{% url 'cart:wishlist' %}" class="small text-info">Manage Wishlist</a>
+        </div>
+        <div class="row g-3">
+          {% for w in wishlist_items %}
+          <div class="col-6">
+            <a href="{{ w.product.get_absolute_url }}" class="d-block p-2 rounded-3 border border-secondary border-opacity-25 text-decoration-none">
+              <div class="fw-semibold text-white small text-truncate">{{ w.product.name }}</div>
+              <div class="small text-info">{{ w.product.price|inr }}</div>
+            </a>
+          </div>
+          {% empty %}
+          <div class="col-12 small text-secondary">No saved devices yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

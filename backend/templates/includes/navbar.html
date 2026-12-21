@@ -1,0 +1,57 @@
+<nav class="navbar navbar-expand-xl optiva-navbar">
+  <div class="container">
+    <a class="optiva-brand" href="{% url 'core:home' %}">OPTIVA</a>
+
+    <button class="navbar-toggler border-0 text-light p-1" type="button" data-bs-toggle="collapse" data-bs-target="#optivaNav" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="optivaNav">
+      <ul class="navbar-nav mx-auto align-items-xl-center gap-xl-2 my-3 my-xl-0">
+        <li class="nav-item"><a class="nav-link optiva-nav-link" href="{% url 'core:explore' %}">Explore</a></li>
+        <li class="nav-item"><a class="nav-link optiva-nav-link" href="{% url 'products:list' %}">Store</a></li>
+        <li class="nav-item"><a class="nav-link optiva-nav-link" href="{% url 'products:categories' %}">Categories</a></li>
+        <li class="nav-item"><a class="nav-link optiva-nav-link" href="{% url 'core:technology' %}">Technology</a></li>
+        <li class="nav-item"><a class="nav-link optiva-nav-link" href="{% url 'core:experience' %}">3D Studio</a></li>
+        <li class="nav-item"><a class="nav-link optiva-nav-link" href="{% url 'optiva_app:home' %}">OPTIVA App</a></li>
+        <li class="nav-item"><a class="nav-link optiva-nav-link" href="{% url 'assistant:home' %}">Concierge</a></li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-2">
+        <a href="{% url 'products:compare' %}" class="optiva-icon-btn" title="Compare" aria-label="Compare Devices"><i class="bi bi-layout-split"></i></a>
+        <a href="{% url 'cart:wishlist' %}" class="optiva-icon-btn" title="Wishlist" aria-label="Wishlist">
+          <i class="bi bi-heart"></i>
+          <span class="optiva-badge-dot {% if not wishlist_count %}d-none{% endif %}" data-wishlist-badge>{{ wishlist_count }}</span>
+        </a>
+        <a href="{% url 'cart:view' %}" class="optiva-icon-btn" title="Bag" aria-label="Shopping Bag">
+          <i class="bi bi-bag"></i>
+          <span class="optiva-badge-dot {% if not cart_count %}d-none{% endif %}" data-cart-badge>{{ cart_count }}</span>
+        </a>
+
+        {% if user.is_authenticated %}
+        <div class="dropdown">
+          <button class="btn-optiva-ghost btn-optiva-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            {{ user.first_name|default:user.username }}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end bg-black border border-secondary border-opacity-25 rounded-4 shadow-lg mt-2 p-2">
+            <li><a class="dropdown-item rounded-3 text-light small" href="{% url 'accounts:profile' %}">My Account</a></li>
+            <li><a class="dropdown-item rounded-3 text-light small" href="{% url 'orders:history' %}">Order History</a></li>
+            <li><a class="dropdown-item rounded-3 text-light small" href="{% url 'orders:tracking' %}">Track Order</a></li>
+            <li><a class="dropdown-item rounded-3 text-light small" href="{% url 'accounts:addresses' %}">Addresses</a></li>
+            {% if user.is_staff %}
+            <li><hr class="dropdown-divider border-secondary border-opacity-25"></li>
+            <li><a class="dropdown-item rounded-3 text-light small" href="{% url 'analytics:dashboard' %}">Admin Dashboard</a></li>
+            <li><a class="dropdown-item rounded-3 text-light small" href="{% url 'media_studio:home' %}">Media Studio</a></li>
+            <li><a class="dropdown-item rounded-3 text-light small" href="{% url 'analytics:analytics' %}">Analytics</a></li>
+            {% endif %}
+            <li><hr class="dropdown-divider border-secondary border-opacity-25"></li>
+            <li><a class="dropdown-item rounded-3 text-secondary small" href="{% url 'accounts:logout' %}">Sign Out</a></li>
+          </ul>
+        </div>
+        {% else %}
+        <a href="{% url 'accounts:login' %}" class="optiva-nav-link">Sign In</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

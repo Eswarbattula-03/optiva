@@ -1,0 +1,19 @@
+{
+  "name": "OPTIVA — Experience Beyond Reality",
+  "short_name": "OPTIVA",
+  "description": "Next-generation spatial computing companion app: devices, 3D workspace, cinema, cloud vault, meetings, and AI concierge.",
+  "start_url": "/app/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/static/images/optiva_icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

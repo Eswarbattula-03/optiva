@@ -1,0 +1,56 @@
+{% load optiva_tags %}
+<div class="optiva-product-card">
+  <div class="optiva-product-media">
+    <a href="{{ product.get_absolute_url }}" class="d-block h-100">
+      {% with img=product.primary_image %}
+      {% if img %}
+      <img src="{{ img.image.url }}" alt="{{ product.name }}" loading="lazy">
+      {% else %}
+      <div class="d-flex align-items-center justify-content-center h-100 text-secondary">
+        <i class="bi bi-box fs-2"></i>
+      </div>
+      {% endif %}
+      {% endwith %}
+    </a>
+    <div class="position-absolute top-0 start-0 p-3">
+      {% if product.badge %}<span class="optiva-chip optiva-chip-dark">{{ product.badge }}</span>{% endif %}
+    </div>
+    <div class="position-absolute top-0 end-0 p-3 d-flex flex-column gap-2">
+      <button type="button"
+              class="optiva-icon-btn {% if wishlist_ids and product.id in wishlist_ids %}text-white{% endif %}"
+              style="background:rgba(0,0,0,0.5);"
+              data-wishlist-toggle="{% url 'cart:toggle_wishlist' product.id %}"
+              title="Save to Wishlist">
+        <i class="bi {% if wishlist_ids and product.id in wishlist_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="p-4 d-flex flex-column flex-grow-1">
+    <span class="small text-uppercase mb-1" style="letter-spacing:0.14em;color:#71717a;font-size:0.66rem;">
+      {{ product.category.name }}
+    </span>
+    <h5 class="fw-medium text-white mb-1">
+      <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+    </h5>
+    <p class="small mb-3 flex-grow-1" style="color:#a1a1aa;">{{ product.tagline|default:product.short_description|truncatechars:78 }}</p>
+
+    <div class="d-flex align-items-center justify-content-between gap-2 mt-auto">
+      <div>
+        <div class="fw-medium text-white">{{ product.price|inr }}</div>
+        {% if product.compare_at_price %}
+        <div class="small text-decoration-line-through" style="color:#71717a;">{{ product.compare_at_price|inr }}</div>
+        {% endif %}
+      </div>
+      {% if product.in_stock %}
+      <form action="{% url 'cart:add' product.id %}" method="post" data-ajax-cart>
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="btn-optiva-white btn-optiva-sm">Add</button>
+      </form>
+      {% else %}
+      <span class="small" style="color:#71717a;">Unavailable</span>
+      {% endif %}
+    </div>
+  </div>
+</div>

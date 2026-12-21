@@ -1,15 +1,26 @@
 # Render Blueprint for OPTIVA TECHNOLOGIES (Django Backend + Website)
-# Note: Does NOT force PostgreSQL — set DATABASE_URL in Render Dashboard to your
-# managed MySQL (mysql://...) or PostgreSQL (postgresql://...) connection string.
+# Note: Root directory in Render must be set to `backend` when deploying from
+# the monorepo root (or deploy via this Blueprint once reviewed/approved).
+#
+# Cost note: Uses `plan: free` by default so no paid resources are provisioned
+# automatically. Render Free PostgreSQL databases expire after 30 days and Free
+# web services spin down after inactivity; upgrade to paid plans before public launch.
+databases:
+  - name: optiva-postgres
+    plan: free
+    databaseName: optiva
+    user: optiva_user
+
 services:
   - type: web
     name: optiva-technologies
     runtime: python
-    plan: starter
+    rootDir: backend
+    plan: free
     buildCommand: bash build.sh
     startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120 --access-logfile - --error-logfile -
     healthCheckPath: /healthz/
-    # Uncomment if using Render Persistent Disk for local media uploads (paid plan required):
+    # Uncomment when upgrading to a paid plan and attaching a Persistent Disk for uploads:
     # disk:
     #   name: optiva-media
     #   mountPath: /var/data/media
@@ -28,8 +39,18 @@ services:
       - key: SITE_URL
         sync: false
       - key: DATABASE_URL
+        fromDatabase:
+          name: optiva-postgres
+          property: connectionString
+      - key: POSTGRES_SSLMODE
+        value: "require"
+      - key: MONGODB_URI
         sync: false
-      - key: MYSQL_SSL
+      - key: MONGODB_DB_NAME
+        value: "optiva"
+      - key: MONGODB_TIMEOUT_MS
+        value: "5000"
+      - key: MONGODB_ASYNC_LOGGING
         value: "True"
       - key: ALLOW_CLOUDFLARE_QUICK_TUNNEL
         value: "False"

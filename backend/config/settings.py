@@ -48,18 +48,14 @@ RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
 CLOUDFLARE_TUNNEL_URL = os.getenv("CLOUDFLARE_TUNNEL_URL", "").strip().rstrip("/")
 ALLOW_CLOUDFLARE_QUICK_TUNNEL = env_bool("ALLOW_CLOUDFLARE_QUICK_TUNNEL", False)
 
-_allowed_hosts = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver") + [
-    "localhost",
-    "127.0.0.1",
-    "testserver",
-]
-_csrf_origins = env_list(
-    "CSRF_TRUSTED_ORIGINS",
-    "http://localhost:8000,http://127.0.0.1:8000",
-) + [
-    "http://localhost:8000",
-    "http://127.0.0.1:8000",
-]
+_default_hosts = "localhost,127.0.0.1,testserver" if DEBUG else ""
+_allowed_hosts = env_list("ALLOWED_HOSTS", _default_hosts)
+_default_csrf = "http://localhost:8000,http://127.0.0.1:8000" if DEBUG else ""
+_csrf_origins = env_list("CSRF_TRUSTED_ORIGINS", _default_csrf)
+
+if DEBUG:
+    _allowed_hosts += ["localhost", "127.0.0.1", "testserver"]
+    _csrf_origins += ["http://localhost:8000", "http://127.0.0.1:8000"]
 
 if RENDER_EXTERNAL_HOSTNAME:
     _allowed_hosts.append(RENDER_EXTERNAL_HOSTNAME)

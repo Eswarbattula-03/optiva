@@ -18,7 +18,7 @@ services:
     rootDir: backend
     plan: free
     buildCommand: bash build.sh
-    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120 --access-logfile - --error-logfile -
+    startCommand: python manage.py migrate --noinput && python manage.py ensure_catalog && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120 --access-logfile - --error-logfile -
     healthCheckPath: /healthz/
     # Uncomment when upgrading to a paid plan and attaching a Persistent Disk for uploads:
     # disk:

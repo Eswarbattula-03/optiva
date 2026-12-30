@@ -23,23 +23,17 @@
 <!-- 1. HERO EXPERIENCE — Official OPTIVA Cinematic Brand Film -->
 <section class="cinema-opening" id="opening" style="min-height:calc(100svh - var(--nav-h));">
   <div class="cinema-opening-media">
-    {% if hero_banner and hero_banner.video %}
     <video id="optiva-hero-film"
            autoplay
            muted
            loop
            playsinline
+           webkit-playsinline
            preload="auto"
            poster="{% static 'images/cinema/hero_dark.webp' %}">
-      <source src="{{ hero_banner.video.url }}" type="video/mp4">
+      <source src="{{ hero_video_url|default:'/media/banners/videos/optiva_brand_film.mp4' }}" type="video/mp4">
       Your browser does not support HTML5 video playback.
     </video>
-    {% else %}
-    <picture>
-      <source srcset="{% static 'images/cinema/hero_dark.webp' %}" type="image/webp">
-      <img src="{% static 'images/cinema/hero_dark.jpg' %}" alt="OPTIVA Vision One Pro" fetchpriority="high">
-    </picture>
-    {% endif %}
   </div>
   <div class="cinema-opening-scrim-video"></div>
 
@@ -56,7 +50,6 @@
     </div>
   </div>
 
-  {% if hero_banner and hero_banner.video %}
   <div class="cinema-film-controls" role="group" aria-label="Brand film controls">
     <span class="cinema-ctrl-label" id="film-sound-label">Sound Off</span>
     <button type="button" class="cinema-ctrl-btn" id="film-mute-btn" aria-label="Toggle sound" title="Toggle sound">
@@ -72,7 +65,6 @@
   <div class="cinema-film-progress" aria-hidden="true">
     <div class="cinema-film-progress-fill" id="film-progress-fill"></div>
   </div>
-  {% endif %}
 </section>
 
 <!-- 2. DESIGN — Pinned Museum-White Studio Chapter -->
@@ -205,6 +197,52 @@
   </div>
 </section>
 
+<!-- 5B. SCROLL-CONTROLLED 3D SMARTPHONE & EXPLODED ARCHITECTURE -->
+<section class="chapter-dark scroll-3d-chapter" id="phone-3d" data-scroll-3d>
+  <div class="scroll-3d-sticky">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-5 order-2 order-lg-1">
+          <div class="position-relative" style="min-height:200px;">
+            <div data-s3d-caption style="position:absolute;inset:0;transition:opacity 0.5s ease, transform 0.5s ease;">
+              <span class="optiva-eyebrow">OPTIVA Phone Pro</span>
+              <h2 class="optiva-chapter-title mb-3">Grade-5 Titanium.<br>Sculpted light.</h2>
+              <p class="optiva-lead mb-0" style="color:#a1a1aa;">Micro-blasted rails and curved optical glass engineered for seamless continuity with Vision One Pro.</p>
+            </div>
+            <div data-s3d-caption style="position:absolute;inset:0;opacity:0;transition:opacity 0.5s ease, transform 0.5s ease;">
+              <span class="optiva-eyebrow">Sapphire Optics</span>
+              <h2 class="optiva-chapter-title mb-3">Pro triple-lens<br>spatial capture.</h2>
+              <p class="optiva-lead mb-0" style="color:#a1a1aa;">Record 3D spatial video at 60 fps and stream it instantly to your Vision headset.</p>
+            </div>
+            <div data-s3d-caption style="position:absolute;inset:0;opacity:0;transition:opacity 0.5s ease, transform 0.5s ease;">
+              <span class="optiva-eyebrow">Internal Architecture</span>
+              <h2 class="optiva-chapter-title mb-3">Neural Core N2.<br>Solid-state power.</h2>
+              <p class="optiva-lead mb-0" style="color:#a1a1aa;">Stacked 3nm silicon paired with a 4,850 mAh high-density energy cell inside a razor-thin frame.</p>
+            </div>
+            <div data-s3d-caption style="position:absolute;inset:0;opacity:0;transition:opacity 0.5s ease, transform 0.5s ease;">
+              <span class="optiva-eyebrow">Precision Assembly</span>
+              <h2 class="optiva-chapter-title mb-3">Built to vanish<br>in your hand.</h2>
+              <p class="optiva-lead mb-0" style="color:#a1a1aa;">Drag to rotate 360°, pinch to zoom, or inspect every internal layer below.</p>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3 mt-4 pt-3 border-top border-secondary border-opacity-25">
+            <span class="small" style="letter-spacing:0.18em;color:#a1a1aa;" data-s3d-label>CHASSIS</span>
+            <span class="seq-hud-bar" style="width:120px;"><span class="seq-hud-fill d-block" data-s3d-fill></span></span>
+            <a href="#studio-3d" class="optiva-text-link small ms-auto">Inspect manually <i class="bi bi-arrow-down-short"></i></a>
+          </div>
+        </div>
+        <div class="col-lg-7 order-1 order-lg-2">
+          <div class="optiva-3d-viewer" style="height:540px;background:transparent;border:none;"
+               data-optiva-3d
+               data-archetype="smartphone"
+               data-finish="#c4c4c9">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- 6. EXPLORE OUR PRODUCTS — Editorial Poster Slabs -->
 <section class="chapter-light py-5" id="lineup">
   <div class="container py-5">
@@ -309,23 +347,40 @@
       </div>
     </div>
 
-    <!-- Calm Monochrome 3D Hardware Inspection -->
-    <div class="optiva-glass-lg p-4 p-lg-5 reveal-up" data-viewer-wrapper>
+    <!-- Interactive Monochrome 3D Hardware Studio -->
+    <div class="optiva-glass-lg p-4 p-lg-5 reveal-up" id="studio-3d" data-viewer-wrapper>
       <div class="row g-4 align-items-center">
         <div class="col-lg-4">
-          <span class="optiva-eyebrow">Interactive Study</span>
-          <h3 class="h2 text-white mb-3">Inspect every finish.</h3>
-          <p class="small mb-4" style="color:#a1a1aa;line-height:1.65;">Drag to turn the sculpted titanium chassis under neutral studio lighting, or open the full interactive viewer.</p>
-          <div class="d-flex gap-2 mb-3">
+          <span class="optiva-eyebrow">Interactive 3D Studio</span>
+          <h3 class="h2 text-white mb-2" data-3d-model-title>Vision One Pro</h3>
+          <p class="small mb-3" style="color:#a1a1aa;line-height:1.65;">Drag to rotate 360°, pinch or scroll to zoom, switch hardware, or slide Exploded View to reveal internal engineering.</p>
+
+          <div class="optiva-3d-tabs mb-3" role="tablist" aria-label="Choose 3D hardware">
+            <button type="button" class="optiva-3d-tab active" data-3d-archetype="headset" data-model-title="Vision One Pro">Headset</button>
+            <button type="button" class="optiva-3d-tab" data-3d-archetype="smartphone" data-model-title="OPTIVA Phone Pro">Smartphone</button>
+            <button type="button" class="optiva-3d-tab" data-3d-archetype="glasses" data-model-title="Lens Aero">Glasses</button>
+            <button type="button" class="optiva-3d-tab" data-3d-archetype="audio" data-model-title="Acoustic Pulse">Audio</button>
+            <button type="button" class="optiva-3d-tab" data-3d-archetype="ring" data-model-title="Optic Ring">Ring</button>
+            <button type="button" class="optiva-3d-tab" data-3d-archetype="dock" data-model-title="HoloDock X">Dock</button>
+          </div>
+
+          <div class="d-flex gap-2 mb-2">
             <button type="button" class="optiva-finish-dot active" style="background:#c4c4c9;" data-3d-finish="#c4c4c9" data-finish-name="Natural Titanium" title="Natural Titanium"></button>
             <button type="button" class="optiva-finish-dot" style="background:#52525b;" data-3d-finish="#52525b" data-finish-name="Space Titanium" title="Space Titanium"></button>
             <button type="button" class="optiva-finish-dot" style="background:#18181b;" data-3d-finish="#18181b" data-finish-name="Obsidian" title="Obsidian"></button>
           </div>
-          <div class="small mb-4" style="color:#a1a1aa;">Finish: <span class="text-white" data-selected-finish-label>Natural Titanium</span></div>
-          <a href="{% url 'core:experience' %}" class="btn-optiva-ghost btn-optiva-sm">Open 3D Studio</a>
+          <div class="small mb-3" style="color:#a1a1aa;">Finish: <span class="text-white" data-selected-finish-label>Natural Titanium</span></div>
+
+          <div class="optiva-explode-bar mb-4">
+            <button type="button" class="optiva-3d-btn px-2 py-1" data-3d-explode-toggle style="font-size:0.7rem;">Explode</button>
+            <input type="range" min="0" max="100" value="0" class="optiva-explode-range" data-3d-explode-slider aria-label="Exploded view amount">
+            <span class="small text-white" style="min-width:34px;text-align:right;" data-3d-explode-label>0%</span>
+          </div>
+
+          <a href="{% url 'core:experience' %}" class="btn-optiva-ghost btn-optiva-sm">Open Full 3D Lab</a>
         </div>
         <div class="col-lg-8">
-          <div class="optiva-3d-viewer" style="height:440px;"
+          <div class="optiva-3d-viewer" style="height:480px;"
                data-optiva-3d
                data-archetype="{{ flagship.archetype|default:'headset' }}"
                data-finish="#c4c4c9">
@@ -334,6 +389,7 @@
               <button type="button" class="optiva-3d-btn active" data-3d-angle="reset">Orbit</button>
               <button type="button" class="optiva-3d-btn" data-3d-angle="front">Front</button>
               <button type="button" class="optiva-3d-btn" data-3d-angle="side">Side</button>
+              <button type="button" class="optiva-3d-btn" data-3d-angle="back">Back</button>
               <button type="button" class="optiva-3d-btn" data-3d-angle="top">Top</button>
               <button type="button" class="optiva-3d-btn" data-3d-hotspot-next>Detail</button>
               <button type="button" class="optiva-3d-btn" data-3d-fullscreen><i class="bi bi-arrows-fullscreen"></i></button>

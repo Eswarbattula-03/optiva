@@ -1,0 +1,933 @@
+[
+  {
+    "model": "core.sitesetting",
+    "pk": 1,
+    "fields": {
+      "site_name": "OPTIVA TECHNOLOGIES",
+      "tagline": "EXPERIENCE BEYOND REALITY.",
+      "announcement_text": "Free express shipping across India \u2022 Use code OPTIVA10 for 10% off your first spatial device.",
+      "hero_headline": "Reality, Redefined.",
+      "hero_subheadline": "Spatial computing hardware engineered with aerospace-grade titanium, micro-OLED optics, and neural intelligence.",
+      "innovation_headline": "Optical Precision Meets Neural Intelligence.",
+      "innovation_body": "Every OPTIVA device fuses dual 4K micro-OLED panels, sub-millimeter spatial tracking, and our custom Neural Core processor inside a featherlight titanium chassis.",
+      "support_email": "concierge@optiva.tech",
+      "support_phone": "+91 1800 102 6784",
+      "headquarters": "OPTIVA Tower, Cyber City, Bengaluru, India",
+      "updated_at": "2026-12-19T13:58:31.146Z"
+    }
+  },
+  {
+    "model": "core.herobanner",
+    "pk": 1,
+    "fields": {
+      "title": "Reality, Redefined.",
+      "subtitle": "Meet Vision One Pro. Dual 4K micro-OLED optics housed inside sculpted Grade-5 titanium.",
+      "eyebrow": "OPTIVA TECHNOLOGIES \u2014 2026 FLAGSHIP",
+      "placement": "home_hero",
+      "image": "banners/images/cinema_hero_dark.jpg",
+      "video": "banners/videos/optiva_brand_film.mp4",
+      "cta_text": "Explore Vision One Pro",
+      "cta_url": "/products/optiva-vision-one-pro/",
+      "secondary_cta_text": "Launch 3D Lab",
+      "secondary_cta_url": "/experience/",
+      "is_active": true,
+      "display_order": 0,
+      "created_at": "2026-12-19T13:58:34.119Z",
+      "updated_at": "2026-12-19T15:09:27.099Z"
+    }
+  },
+  {
+    "model": "core.testimonial",
+    "pk": 4,
+    "fields": {
+      "author_name": "Meera Nair",
+      "author_role": "Spatial Audio Engineer, SonicLab Delhi",
+      "quote": "Acoustic Pulse delivers planar detail and spatial locking I previously only got in a treated studio.",
+      "rating": 5,
+      "product_name": "OPTIVA Acoustic Pulse",
+      "is_featured": true,
+      "created_at": "2026-12-19T13:58:34.020Z"
+    }
+  },
+  {
+    "model": "core.testimonial",
+    "pk": 3,
+    "fields": {
+      "author_name": "Vikram Desai",
+      "author_role": "Founder, Quantum Robotics Hyderabad",
+      "quote": "I wear Lens Aero all day. Live translation and discreet AI lookups feel genuinely like magic.",
+      "rating": 5,
+      "product_name": "OPTIVA Lens Aero",
+      "is_featured": true,
+      "created_at": "2026-12-19T13:58:34.020Z"
+    }
+  },
+  {
+    "model": "core.testimonial",
+    "pk": 2,
+    "fields": {
+      "author_name": "Ananya Sharma",
+      "author_role": "Film Colorist, Prism Post Bengaluru",
+      "quote": "Color depth, micro-OLED contrast, and spatial audio accuracy put OPTIVA hardware in a league of its own.",
+      "rating": 5,
+      "product_name": "OPTIVA Vision Air",
+      "is_featured": true,
+      "created_at": "2026-12-19T13:58:34.020Z"
+    }
+  },
+  {
+    "model": "core.testimonial",
+    "pk": 1,
+    "fields": {
+      "author_name": "Rohan Kulkarni",
+      "author_role": "Principal Architect, Studio Forma Mumbai",
+      "quote": "Reviewing full-scale 3D structural models inside OPTIVA Vision One Pro shaved weeks off our client approval cycle.",
+      "rating": 5,
+      "product_name": "OPTIVA Vision One Pro",
+      "is_featured": true,
+      "created_at": "2026-12-19T13:58:34.020Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": 1,
+    "fields": {
+      "name": "Spatial Headsets",
+      "slug": "spatial-headsets",
+      "tagline": "Dual 4K micro-OLED spatial computing.",
+      "description": "Precision-engineered spatial headsets designed in OPTIVA Labs.",
+      "image": "categories/cinema_cat_spatial-headsets.jpg",
+      "icon_class": "bi-badge-vr",
+      "display_order": 0,
+      "is_active": true,
+      "created_at": "2026-12-19T13:58:31.938Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": 2,
+    "fields": {
+      "name": "AR Smart Glasses",
+      "slug": "ar-smart-glasses",
+      "tagline": "Featherlight optics for everyday intelligence.",
+      "description": "Precision-engineered ar smart glasses designed in OPTIVA Labs.",
+      "image": "categories/cinema_cat_ar-smart-glasses.jpg",
+      "icon_class": "bi-eyeglasses",
+      "display_order": 1,
+      "is_active": true,
+      "created_at": "2026-12-19T13:58:32.027Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": 3,
+    "fields": {
+      "name": "Spatial Audio",
+      "slug": "spatial-audio",
+      "tagline": "Lossless 3D acoustic precision.",
+      "description": "Precision-engineered spatial audio designed in OPTIVA Labs.",
+      "image": "categories/cinema_cat_spatial-audio.jpg",
+      "icon_class": "bi-headphones",
+      "display_order": 2,
+      "is_active": true,
+      "created_at": "2026-12-19T13:58:32.092Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": 4,
+    "fields": {
+      "name": "Neural Wearables",
+      "slug": "neural-wearables",
+      "tagline": "Sub-millimeter biometric & gesture sensing.",
+      "description": "Precision-engineered neural wearables designed in OPTIVA Labs.",
+      "image": "categories/cinema_cat_neural-wearables.jpg",
+      "icon_class": "bi-activity",
+      "display_order": 3,
+      "is_active": true,
+      "created_at": "2026-12-19T13:58:32.159Z"
+    }
+  },
+  {
+    "model": "products.category",
+    "pk": 5,
+    "fields": {
+      "name": "Compute Docks",
+      "slug": "compute-docks",
+      "tagline": "Volumetric hubs & desktop power.",
+      "description": "Precision-engineered compute docks designed in OPTIVA Labs.",
+      "image": "categories/cinema_cat_compute-docks.jpg",
+      "icon_class": "bi-cpu",
+      "display_order": 4,
+      "is_active": true,
+      "created_at": "2026-12-19T13:58:32.225Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 1,
+    "fields": {
+      "category": 1,
+      "name": "OPTIVA Vision One Pro",
+      "slug": "optiva-vision-one-pro",
+      "sku": "OPV-V1P-2026",
+      "tagline": "Infinite canvas. Zero compromise.",
+      "short_description": "Flagship Grade-5 titanium spatial headset with dual 4K micro-OLED optics and Neural Core N2.",
+      "description": "Engineered from a single block of aerospace titanium and curved optical glass, OPTIVA Vision One Pro transforms any room into a cinema-grade spatial workspace. Powered by our custom dual-chip Neural Core N2 and R1 optics co-processor, every gesture, gaze, and reflection renders at 120Hz with ultra-low 11ms photon latency.",
+      "price": "249900.00",
+      "compare_at_price": "279900.00",
+      "stock": 18,
+      "low_stock_threshold": 5,
+      "badge": "FLAGSHIP",
+      "archetype": "headset",
+      "primary_color": "#0a84ff",
+      "available_finishes": [
+        {
+          "name": "Titanium Silver",
+          "hex": "#c9ced6"
+        },
+        {
+          "name": "Obsidian Black",
+          "hex": "#161920"
+        },
+        {
+          "name": "Quantum Blue",
+          "hex": "#0a84ff"
+        }
+      ],
+      "specifications": {
+        "Display": "Dual 4K Micro-OLED (23M pixels)",
+        "Refresh Rate": "90Hz / 120Hz adaptive",
+        "Processor": "OPTIVA Neural Core N2 + R1 Optics",
+        "Field of View": "118\u00b0 diagonal",
+        "Tracking": "12 cameras, 5 LiDAR sensors, IR eye tracking",
+        "Audio": "3D Ray-Traced Spatial Audio Pods",
+        "Battery": "Up to 3.5 hrs (external MagCell)",
+        "Connectivity": "Wi-Fi 7, Bluetooth 5.4, USB-C 40Gbps"
+      },
+      "highlights": [
+        "11ms photon-to-photon passthrough latency",
+        "Precision EyeSight front OLED glass",
+        "Seamless macOS / Windows / Android casting",
+        "Hand & voice spatial OS with zero controllers required"
+      ],
+      "warranty": "2-Year OPTIVA Care+ Warranty",
+      "weight": "430 g",
+      "release_year": 2026,
+      "is_featured": true,
+      "is_new_arrival": true,
+      "is_active": true,
+      "views_count": 864,
+      "sold_count": 48,
+      "created_at": "2026-12-19T13:58:32.293Z",
+      "updated_at": "2026-12-19T13:58:32.293Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 2,
+    "fields": {
+      "category": 1,
+      "name": "OPTIVA Vision Air",
+      "slug": "optiva-vision-air",
+      "sku": "OPV-VA-2026",
+      "tagline": "Featherlight spatial power for everyone.",
+      "short_description": "Compact magnesium-alloy spatial headset delivering dual 3.5K OLED clarity at just 290 grams.",
+      "description": "OPTIVA Vision Air distills our spatial computing breakthroughs into a streamlined, all-day silhouette. Ideal for creators, engineers, and movie lovers seeking effortless comfort without sacrificing vibrant HDR color accuracy.",
+      "price": "129900.00",
+      "compare_at_price": "149900.00",
+      "stock": 26,
+      "low_stock_threshold": 5,
+      "badge": "NEW",
+      "archetype": "headset",
+      "primary_color": "#38bdf8",
+      "available_finishes": [
+        {
+          "name": "Lunar Silver",
+          "hex": "#d8dde6"
+        },
+        {
+          "name": "Graphite",
+          "hex": "#2f3542"
+        }
+      ],
+      "specifications": {
+        "Display": "Dual 3.5K Micro-OLED",
+        "Refresh Rate": "90Hz",
+        "Processor": "OPTIVA N1 Spatial Chip",
+        "Field of View": "110\u00b0 diagonal",
+        "Weight": "290 g",
+        "Battery": "Up to 4 hrs"
+      },
+      "highlights": [
+        "Ultra-balanced ergonomic strap",
+        "Instant spatial cinema mode",
+        "Magnetic prescription lens inserts"
+      ],
+      "warranty": "2-Year OPTIVA Care+ Warranty",
+      "weight": "290 g",
+      "release_year": 2026,
+      "is_featured": true,
+      "is_new_arrival": true,
+      "is_active": true,
+      "views_count": 1153,
+      "sold_count": 64,
+      "created_at": "2026-12-19T13:58:32.508Z",
+      "updated_at": "2026-12-19T13:58:32.508Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 3,
+    "fields": {
+      "category": 2,
+      "name": "OPTIVA Lens Aero",
+      "slug": "optiva-lens-aero",
+      "sku": "OPV-LA-2026",
+      "tagline": "Intelligence, hidden in plain sight.",
+      "short_description": "38-gram titanium AR smart glasses with dual waveguide HUD and live AI translation.",
+      "description": "Designed for daily life, OPTIVA Lens Aero projects crisp translucent navigation, notifications, real-time speech translation, and private AI prompts directly onto custom sapphire waveguides.",
+      "price": "54900.00",
+      "compare_at_price": "62900.00",
+      "stock": 35,
+      "low_stock_threshold": 5,
+      "badge": "PRO",
+      "archetype": "glasses",
+      "primary_color": "#38bdf8",
+      "available_finishes": [
+        {
+          "name": "Brushed Titanium",
+          "hex": "#b7bec9"
+        },
+        {
+          "name": "Stealth Matte",
+          "hex": "#1a1d24"
+        }
+      ],
+      "specifications": {
+        "Optics": "Dual Micro-LED Waveguide (1500 nits)",
+        "Camera": "12MP Ultra-Wide Privacy Shutter",
+        "Audio": "Directional Open-Ear Acoustic Beams",
+        "Battery": "14 hrs typical use + charging case",
+        "Water Resistance": "IPX4"
+      },
+      "highlights": [
+        "Live 40-language subtitle translation",
+        "On-device OPTIVA AI voice assistant",
+        "Prescription-ready frames"
+      ],
+      "warranty": "2-Year OPTIVA Care+ Warranty",
+      "weight": "38 g",
+      "release_year": 2026,
+      "is_featured": true,
+      "is_new_arrival": true,
+      "is_active": true,
+      "views_count": 1656,
+      "sold_count": 92,
+      "created_at": "2026-12-19T13:58:32.722Z",
+      "updated_at": "2026-12-19T13:58:32.722Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 4,
+    "fields": {
+      "category": 3,
+      "name": "OPTIVA Acoustic Pulse",
+      "slug": "optiva-acoustic-pulse",
+      "sku": "OPV-AP-2026",
+      "tagline": "Hear every dimension of silence.",
+      "short_description": "Planar-magnetic spatial audio pods with adaptive neural ANC and 24-bit lossless audio.",
+      "description": "Acoustic Pulse pairs custom graphene planar drivers with real-time head tracking to anchor soundscapes precisely around you \u2014 whether inside a Vision One Pro session or commuting in a bustling city.",
+      "price": "24900.00",
+      "compare_at_price": "29900.00",
+      "stock": 52,
+      "low_stock_threshold": 5,
+      "badge": "NEW",
+      "archetype": "audio",
+      "primary_color": "#6366f1",
+      "available_finishes": [
+        {
+          "name": "Starlight Titanium",
+          "hex": "#d4d8df"
+        },
+        {
+          "name": "Midnight",
+          "hex": "#10131a"
+        }
+      ],
+      "specifications": {
+        "Drivers": "11mm Graphene Planar-Magnetic",
+        "Noise Cancellation": "Adaptive Neural ANC (up to 48 dB)",
+        "Codec": "24-bit / 96kHz Lossless Spatial",
+        "Battery": "9 hrs pods / 40 hrs with case"
+      },
+      "highlights": [
+        "Dynamic head-tracked Dolby & spatial mixing",
+        "Dual-beam crystal voice isolation",
+        "Titanium wireless charging case"
+      ],
+      "warranty": "2-Year OPTIVA Care+ Warranty",
+      "weight": "5.2 g (per pod)",
+      "release_year": 2026,
+      "is_featured": true,
+      "is_new_arrival": false,
+      "is_active": true,
+      "views_count": 2430,
+      "sold_count": 135,
+      "created_at": "2026-12-19T13:58:32.933Z",
+      "updated_at": "2026-12-19T13:58:32.933Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 5,
+    "fields": {
+      "category": 4,
+      "name": "OPTIVA Neural Band S2",
+      "slug": "optiva-neural-band-s2",
+      "sku": "OPV-NB2-2026",
+      "tagline": "Control space with a whisper of motion.",
+      "short_description": "EMG wrist controller and biometric wearable for effortless micro-gesture spatial control.",
+      "description": "Detecting subtle neuromuscular signals before your fingers even finish moving, Neural Band S2 lets you pinch, scroll, zoom, and confirm commands in total privacy while continuously monitoring recovery, HRV, and focus metrics.",
+      "price": "32900.00",
+      "compare_at_price": null,
+      "stock": 29,
+      "low_stock_threshold": 5,
+      "badge": "PRO",
+      "archetype": "band",
+      "primary_color": "#0ea5e9",
+      "available_finishes": [
+        {
+          "name": "Titanium Mesh",
+          "hex": "#c4cbd4"
+        },
+        {
+          "name": "Obsidian Fluoro",
+          "hex": "#1d212b"
+        }
+      ],
+      "specifications": {
+        "Sensors": "16-channel sEMG, ECG, SpO2, Skin Temp",
+        "Latency": "< 4ms gesture trigger",
+        "Battery": "7 days standby",
+        "Rating": "5 ATM water resistant"
+      },
+      "highlights": [
+        "Subtle desk-level micro-gestures",
+        "Sleep, HRV & cognitive strain insights",
+        "Syncs natively with Vision One & Lens Aero"
+      ],
+      "warranty": "2-Year OPTIVA Care+ Warranty",
+      "weight": "24 g",
+      "release_year": 2026,
+      "is_featured": true,
+      "is_new_arrival": true,
+      "is_active": true,
+      "views_count": 1278,
+      "sold_count": 71,
+      "created_at": "2026-12-19T13:58:33.145Z",
+      "updated_at": "2026-12-19T13:58:33.145Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 6,
+    "fields": {
+      "category": 5,
+      "name": "OPTIVA HoloDock X",
+      "slug": "optiva-holodock-x",
+      "sku": "OPV-HDX-2026",
+      "tagline": "Desk-scale volumetric computing.",
+      "short_description": "Desktop neural workstation and volumetric light-field projector for designers & engineers.",
+      "description": "HoloDock X supercharges every OPTIVA wearable over zero-latency Wi-Fi 7 while projecting interactive 3D previews above its anodized aluminum surface \u2014 built for CAD, architecture, and spatial cinema studios.",
+      "price": "89900.00",
+      "compare_at_price": "99900.00",
+      "stock": 4,
+      "low_stock_threshold": 5,
+      "badge": "LIMITED",
+      "archetype": "dock",
+      "primary_color": "#2563eb",
+      "available_finishes": [
+        {
+          "name": "Space Titanium",
+          "hex": "#626a7a"
+        },
+        {
+          "name": "Matte Black",
+          "hex": "#12151c"
+        }
+      ],
+      "specifications": {
+        "Compute": "OPTIVA N2 Ultra (48-core Neural Engine)",
+        "Memory": "64GB Unified High-Bandwidth",
+        "Ports": "3\u00d7 Thunderbolt 5, HDMI 2.1, 10Gb Ethernet",
+        "Projection": "1080p Volumetric Tabletop Light-Field"
+      },
+      "highlights": [
+        "Instant 120Hz wireless tether for Vision One",
+        "Real-time 3D scene rendering",
+        "Whisper-quiet vapor chamber cooling"
+      ],
+      "warranty": "2-Year OPTIVA Care+ Warranty",
+      "weight": "1.6 kg",
+      "release_year": 2026,
+      "is_featured": true,
+      "is_new_arrival": false,
+      "is_active": true,
+      "views_count": 414,
+      "sold_count": 23,
+      "created_at": "2026-12-19T13:58:33.355Z",
+      "updated_at": "2026-12-19T13:58:33.355Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 7,
+    "fields": {
+      "category": 4,
+      "name": "OPTIVA Optic Ring",
+      "slug": "optiva-optic-ring",
+      "sku": "OPV-OR-2026",
+      "tagline": "Tactile precision on a single finger.",
+      "short_description": "Grade-5 titanium smart ring with haptic scroll dial and encrypted biometric passkey.",
+      "description": "Minimalist enough to forget you're wearing it, powerful enough to unlock your studio, adjust spatial volume, and track vitals around the clock.",
+      "price": "18900.00",
+      "compare_at_price": "21900.00",
+      "stock": 40,
+      "low_stock_threshold": 5,
+      "badge": "",
+      "archetype": "ring",
+      "primary_color": "#0a84ff",
+      "available_finishes": [
+        {
+          "name": "Brushed Silver",
+          "hex": "#cfd5de"
+        },
+        {
+          "name": "Stealth Black",
+          "hex": "#14171f"
+        }
+      ],
+      "specifications": {
+        "Material": "PVD-coated Grade-5 Titanium",
+        "Battery": "6 days",
+        "Water Resistance": "100m (10 ATM)",
+        "Security": "FIDO2 Biometric Hardware Key"
+      },
+      "highlights": [
+        "Micro-haptic gesture feedback",
+        "Continuous sleep & readiness score",
+        "Zero monthly subscription fees"
+      ],
+      "warranty": "2-Year OPTIVA Care+ Warranty",
+      "weight": "3.1 g",
+      "release_year": 2026,
+      "is_featured": false,
+      "is_new_arrival": true,
+      "is_active": true,
+      "views_count": 1044,
+      "sold_count": 58,
+      "created_at": "2026-12-19T13:58:33.570Z",
+      "updated_at": "2026-12-19T13:58:33.570Z"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 8,
+    "fields": {
+      "category": 3,
+      "name": "OPTIVA Studio Headphones",
+      "slug": "optiva-studio-headphones",
+      "sku": "OPV-SH-2026",
+      "tagline": "Master-grade acoustics without walls.",
+      "short_description": "Over-ear anodized aluminum reference headphones with 60-hour spatial playback.",
+      "description": "Crafted with memory-foam acoustic cups and dual neural DSPs, OPTIVA Studio Headphones deliver breathtaking instrument separation for film editing, spatial mixing, and lossless listening.",
+      "price": "44900.00",
+      "compare_at_price": null,
+      "stock": 3,
+      "low_stock_threshold": 5,
+      "badge": "PRO",
+      "archetype": "audio",
+      "primary_color": "#0a84ff",
+      "available_finishes": [
+        {
+          "name": "Titanium",
+          "hex": "#b8c0cc"
+        },
+        {
+          "name": "Obsidian",
+          "hex": "#171a22"
+        }
+      ],
+      "specifications": {
+        "Drivers": "50mm Beryllium Dynamic",
+        "Battery": "60 hrs ANC off / 42 hrs ANC on",
+        "Connectivity": "USB-C Lossless, 3.5mm, BT 5.4"
+      },
+      "highlights": [
+        "Zero-latency studio wired mode",
+        "Acoustic transparency with voice focus",
+        "Magnetic replaceable cushions"
+      ],
+      "warranty": "2-Year OPTIVA Care+ Warranty",
+      "weight": "315 g",
+      "release_year": 2026,
+      "is_featured": false,
+      "is_new_arrival": false,
+      "is_active": true,
+      "views_count": 666,
+      "sold_count": 37,
+      "created_at": "2026-12-19T13:58:33.784Z",
+      "updated_at": "2026-12-19T13:58:33.784Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 25,
+    "fields": {
+      "product": 1,
+      "image": "products/images/optiva-vision-one-pro_0.jpg",
+      "alt_text": "OPTIVA Vision One Pro - Hero Studio Shot",
+      "caption": "Hero Studio Shot",
+      "is_primary": true,
+      "display_order": 0,
+      "created_at": "2026-12-19T15:09:26.710Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 26,
+    "fields": {
+      "product": 1,
+      "image": "products/images/optiva-vision-one-pro_1.jpg",
+      "alt_text": "OPTIVA Vision One Pro - Architectural View",
+      "caption": "Architectural View",
+      "is_primary": false,
+      "display_order": 1,
+      "created_at": "2026-12-19T15:09:26.733Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 27,
+    "fields": {
+      "product": 1,
+      "image": "products/images/optiva-vision-one-pro_2.jpg",
+      "alt_text": "OPTIVA Vision One Pro - Optical Engineering",
+      "caption": "Optical Engineering",
+      "is_primary": false,
+      "display_order": 2,
+      "created_at": "2026-12-19T15:09:26.755Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 28,
+    "fields": {
+      "product": 2,
+      "image": "products/images/optiva-vision-air_0.jpg",
+      "alt_text": "OPTIVA Vision Air - Hero Studio Shot",
+      "caption": "Hero Studio Shot",
+      "is_primary": true,
+      "display_order": 0,
+      "created_at": "2026-12-19T15:09:26.777Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 29,
+    "fields": {
+      "product": 2,
+      "image": "products/images/optiva-vision-air_1.jpg",
+      "alt_text": "OPTIVA Vision Air - Architectural View",
+      "caption": "Architectural View",
+      "is_primary": false,
+      "display_order": 1,
+      "created_at": "2026-12-19T15:09:26.788Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 30,
+    "fields": {
+      "product": 2,
+      "image": "products/images/optiva-vision-air_2.jpg",
+      "alt_text": "OPTIVA Vision Air - Optical Engineering",
+      "caption": "Optical Engineering",
+      "is_primary": false,
+      "display_order": 2,
+      "created_at": "2026-12-19T15:09:26.812Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 31,
+    "fields": {
+      "product": 3,
+      "image": "products/images/optiva-lens-aero_0.jpg",
+      "alt_text": "OPTIVA Lens Aero - Hero Studio Shot",
+      "caption": "Hero Studio Shot",
+      "is_primary": true,
+      "display_order": 0,
+      "created_at": "2026-12-19T15:09:26.833Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 32,
+    "fields": {
+      "product": 3,
+      "image": "products/images/optiva-lens-aero_1.jpg",
+      "alt_text": "OPTIVA Lens Aero - Architectural View",
+      "caption": "Architectural View",
+      "is_primary": false,
+      "display_order": 1,
+      "created_at": "2026-12-19T15:09:26.844Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 33,
+    "fields": {
+      "product": 3,
+      "image": "products/images/optiva-lens-aero_2.jpg",
+      "alt_text": "OPTIVA Lens Aero - Optical Engineering",
+      "caption": "Optical Engineering",
+      "is_primary": false,
+      "display_order": 2,
+      "created_at": "2026-12-19T15:09:26.854Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 34,
+    "fields": {
+      "product": 4,
+      "image": "products/images/optiva-acoustic-pulse_0.jpg",
+      "alt_text": "OPTIVA Acoustic Pulse - Hero Studio Shot",
+      "caption": "Hero Studio Shot",
+      "is_primary": true,
+      "display_order": 0,
+      "created_at": "2026-12-19T15:09:26.876Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 35,
+    "fields": {
+      "product": 4,
+      "image": "products/images/optiva-acoustic-pulse_1.jpg",
+      "alt_text": "OPTIVA Acoustic Pulse - Architectural View",
+      "caption": "Architectural View",
+      "is_primary": false,
+      "display_order": 1,
+      "created_at": "2026-12-19T15:09:26.888Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 36,
+    "fields": {
+      "product": 4,
+      "image": "products/images/optiva-acoustic-pulse_2.jpg",
+      "alt_text": "OPTIVA Acoustic Pulse - Optical Engineering",
+      "caption": "Optical Engineering",
+      "is_primary": false,
+      "display_order": 2,
+      "created_at": "2026-12-19T15:09:26.900Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 37,
+    "fields": {
+      "product": 5,
+      "image": "products/images/optiva-neural-band-s2_0.jpg",
+      "alt_text": "OPTIVA Neural Band S2 - Hero Studio Shot",
+      "caption": "Hero Studio Shot",
+      "is_primary": true,
+      "display_order": 0,
+      "created_at": "2026-12-19T15:09:26.921Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 38,
+    "fields": {
+      "product": 5,
+      "image": "products/images/optiva-neural-band-s2_1.jpg",
+      "alt_text": "OPTIVA Neural Band S2 - Architectural View",
+      "caption": "Architectural View",
+      "is_primary": false,
+      "display_order": 1,
+      "created_at": "2026-12-19T15:09:26.932Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 39,
+    "fields": {
+      "product": 5,
+      "image": "products/images/optiva-neural-band-s2_2.jpg",
+      "alt_text": "OPTIVA Neural Band S2 - Optical Engineering",
+      "caption": "Optical Engineering",
+      "is_primary": false,
+      "display_order": 2,
+      "created_at": "2026-12-19T15:09:26.943Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 40,
+    "fields": {
+      "product": 6,
+      "image": "products/images/optiva-holodock-x_0.jpg",
+      "alt_text": "OPTIVA HoloDock X - Hero Studio Shot",
+      "caption": "Hero Studio Shot",
+      "is_primary": true,
+      "display_order": 0,
+      "created_at": "2026-12-19T15:09:26.965Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 41,
+    "fields": {
+      "product": 6,
+      "image": "products/images/optiva-holodock-x_1.jpg",
+      "alt_text": "OPTIVA HoloDock X - Architectural View",
+      "caption": "Architectural View",
+      "is_primary": false,
+      "display_order": 1,
+      "created_at": "2026-12-19T15:09:26.976Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 42,
+    "fields": {
+      "product": 6,
+      "image": "products/images/optiva-holodock-x_2.jpg",
+      "alt_text": "OPTIVA HoloDock X - Optical Engineering",
+      "caption": "Optical Engineering",
+      "is_primary": false,
+      "display_order": 2,
+      "created_at": "2026-12-19T15:09:26.987Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 43,
+    "fields": {
+      "product": 7,
+      "image": "products/images/optiva-optic-ring_0.jpg",
+      "alt_text": "OPTIVA Optic Ring - Hero Studio Shot",
+      "caption": "Hero Studio Shot",
+      "is_primary": true,
+      "display_order": 0,
+      "created_at": "2026-12-19T15:09:27.022Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 44,
+    "fields": {
+      "product": 7,
+      "image": "products/images/optiva-optic-ring_1.jpg",
+      "alt_text": "OPTIVA Optic Ring - Architectural View",
+      "caption": "Architectural View",
+      "is_primary": false,
+      "display_order": 1,
+      "created_at": "2026-12-19T15:09:27.033Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 45,
+    "fields": {
+      "product": 7,
+      "image": "products/images/optiva-optic-ring_2.jpg",
+      "alt_text": "OPTIVA Optic Ring - Optical Engineering",
+      "caption": "Optical Engineering",
+      "is_primary": false,
+      "display_order": 2,
+      "created_at": "2026-12-19T15:09:27.044Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 46,
+    "fields": {
+      "product": 8,
+      "image": "products/images/optiva-studio-headphones_0.jpg",
+      "alt_text": "OPTIVA Studio Headphones - Hero Studio Shot",
+      "caption": "Hero Studio Shot",
+      "is_primary": true,
+      "display_order": 0,
+      "created_at": "2026-12-19T15:09:27.065Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 47,
+    "fields": {
+      "product": 8,
+      "image": "products/images/optiva-studio-headphones_1.jpg",
+      "alt_text": "OPTIVA Studio Headphones - Architectural View",
+      "caption": "Architectural View",
+      "is_primary": false,
+      "display_order": 1,
+      "created_at": "2026-12-19T15:09:27.076Z"
+    }
+  },
+  {
+    "model": "products.productimage",
+    "pk": 48,
+    "fields": {
+      "product": 8,
+      "image": "products/images/optiva-studio-headphones_2.jpg",
+      "alt_text": "OPTIVA Studio Headphones - Optical Engineering",
+      "caption": "Optical Engineering",
+      "is_primary": false,
+      "display_order": 2,
+      "created_at": "2026-12-19T15:09:27.087Z"
+    }
+  },
+  {
+    "model": "cart.coupon",
+    "pk": 1,
+    "fields": {
+      "code": "OPTIVA10",
+      "description": "10% off orders above \u20b910,000 (max \u20b915,000 discount)",
+      "discount_type": "percent",
+      "discount_value": "10.00",
+      "min_order_amount": "10000.00",
+      "max_discount_amount": "15000.00",
+      "usage_limit": null,
+      "used_count": 0,
+      "valid_from": "2026-12-19T13:58:34.012Z",
+      "valid_until": null,
+      "is_active": true,
+      "created_at": "2026-12-19T13:58:34.012Z"
+    }
+  },
+  {
+    "model": "cart.coupon",
+    "pk": 2,
+    "fields": {
+      "code": "BEYOND5000",
+      "description": "Flat \u20b95,000 off orders above \u20b950,000",
+      "discount_type": "fixed",
+      "discount_value": "5000.00",
+      "min_order_amount": "50000.00",
+      "max_discount_amount": null,
+      "usage_limit": null,
+      "used_count": 0,
+      "valid_from": "2026-12-19T13:58:34.016Z",
+      "valid_until": null,
+      "is_active": true,
+      "created_at": "2026-12-19T13:58:34.016Z"
+    }
+  }
+]

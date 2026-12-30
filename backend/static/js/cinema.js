@@ -67,8 +67,26 @@
       heroFilm.addEventListener("play", syncPlayIcon);
       heroFilm.addEventListener("pause", syncPlayIcon);
 
-      // Keep mobile/desktop playback effortless
-      heroFilm.play().catch(() => {});
+      // Keep mobile/desktop autoplay effortless (including iOS Safari low-power mode)
+      heroFilm.muted = true;
+      heroFilm.playsInline = true;
+      heroFilm.setAttribute("playsinline", "");
+      heroFilm.setAttribute("webkit-playsinline", "");
+      const tryPlay = () => {
+        const p = heroFilm.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            const resumeOnce = () => {
+              heroFilm.play().catch(() => {});
+              window.removeEventListener("touchstart", resumeOnce);
+              window.removeEventListener("click", resumeOnce);
+            };
+            window.addEventListener("touchstart", resumeOnce, { once: true, passive: true });
+            window.addEventListener("click", resumeOnce, { once: true });
+          });
+        }
+      };
+      tryPlay();
       syncPlayIcon();
       syncMuteIcon();
     }
@@ -263,5 +281,46 @@
         });
       });
     }
+    // 6. Scroll-Controlled 3D Rotation & Exploded-View Chapter
+    document.querySelectorAll("[data-scroll-3d]").forEach((section) => {
+      const viewerEl = section.querySelector("[data-optiva-3d]");
+      const captions = Array.from(section.querySelectorAll("[data-s3d-caption]"));
+      const hudFill = section.querySelector("[data-s3d-fill]");
+      const hudLabel = section.querySelector("[data-s3d-label]");
+      const stages = ["CHASSIS", "OPTICS", "INTERNAL", "ASSEMBLED"];
+
+      const applyProgress = (p) => {
+        const api = viewerEl && viewerEl._optiva3D;
+        if (api && typeof api.setScrollProgress === "function") {
+          api.setScrollProgress(p);
+        }
+        if (hudFill) hudFill.style.width = `${(p * 100).toFixed(1)}%`;
+        const idx = Math.min(stages.length - 1, Math.floor(p * stages.length));
+        if (hudLabel) hudLabel.textContent = stages[idx];
+        captions.forEach((cap, ci) => {
+          const on = ci === Math.min(captions.length - 1, Math.floor(p * captions.length));
+          cap.style.opacity = on ? "1" : "0";
+          cap.style.transform = on ? "translate3d(0,0,0)" : "translate3d(0,12px,0)";
+        });
+      };
+
+      if (hasGSAP && !isMobile) {
+        ScrollTrigger.create({
+          trigger: section,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.55,
+          onUpdate: (self) => applyProgress(self.progress),
+        });
+        // Delay initial sync slightly until Three.js mounts _optiva3D
+        setTimeout(() => applyProgress(0.02), 80);
+      } else {
+        applyProgress(0.0);
+        if (captions.length) {
+          captions[0].style.opacity = "1";
+          captions[0].style.transform = "translate3d(0,0,0)";
+        }
+      }
+    });
   });
 })();

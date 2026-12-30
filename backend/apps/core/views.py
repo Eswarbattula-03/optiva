@@ -6,12 +6,19 @@ from django.views.decorators.http import require_POST
 from apps.products.models import Category, Product
 
 from .forms import ContactForm
+from .management.commands.ensure_catalog import ensure_public_catalog_loaded
 from .models import HeroBanner, Newsletter, SiteSetting, Testimonial
 
 
 def home(request):
+    ensure_public_catalog_loaded()
     settings_obj = SiteSetting.get_solo()
     hero_banner = HeroBanner.objects.filter(placement="home_hero", is_active=True).first()
+    hero_video_url = (
+        hero_banner.video.url
+        if (hero_banner and hero_banner.video)
+        else "/media/banners/videos/optiva_brand_film.mp4"
+    )
     showcase_banners = HeroBanner.objects.filter(placement="home_showcase", is_active=True)[:3]
     featured_products = (
         Product.objects.filter(is_active=True, is_featured=True)
@@ -32,6 +39,7 @@ def home(request):
         {
             "settings_obj": settings_obj,
             "hero_banner": hero_banner,
+            "hero_video_url": hero_video_url,
             "showcase_banners": showcase_banners,
             "featured_products": featured_products,
             "new_arrivals": new_arrivals,

@@ -45,6 +45,8 @@ if not DEBUG and (not SECRET_KEY or SECRET_KEY == _DEV_FALLBACK_SECRET):
 
 # OPTIVA hosts & reverse-proxy configuration (env-driven — no hardcoded temporary URLs)
 RENDER_EXTERNAL_HOSTNAME = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+VERCEL_FRONTEND_URL = os.getenv("VERCEL_FRONTEND_URL", "").strip().rstrip("/")
+ALLOW_VERCEL_ORIGINS = env_bool("ALLOW_VERCEL_ORIGINS", False)
 CLOUDFLARE_TUNNEL_URL = os.getenv("CLOUDFLARE_TUNNEL_URL", "").strip().rstrip("/")
 ALLOW_CLOUDFLARE_QUICK_TUNNEL = env_bool("ALLOW_CLOUDFLARE_QUICK_TUNNEL", False)
 
@@ -60,6 +62,16 @@ if DEBUG:
 if RENDER_EXTERNAL_HOSTNAME:
     _allowed_hosts.append(RENDER_EXTERNAL_HOSTNAME)
     _csrf_origins.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+
+if VERCEL_FRONTEND_URL:
+    _parsed_vercel = urlparse(
+        VERCEL_FRONTEND_URL if "://" in VERCEL_FRONTEND_URL else f"https://{VERCEL_FRONTEND_URL}"
+    )
+    if _parsed_vercel.hostname:
+        _csrf_origins.append(f"{_parsed_vercel.scheme or 'https'}://{_parsed_vercel.hostname}")
+
+if ALLOW_VERCEL_ORIGINS:
+    _csrf_origins.append("https://*.vercel.app")
 
 if CLOUDFLARE_TUNNEL_URL:
     _parsed_tunnel = urlparse(

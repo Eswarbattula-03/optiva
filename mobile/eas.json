@@ -13,7 +13,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://optiva-technologies.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://optiva-1-qupo.onrender.com"
       }
     },
     "production": {
@@ -24,7 +24,7 @@
         "simulator": false
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://optiva-technologies.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://optiva-1-qupo.onrender.com"
       }
     }
   },

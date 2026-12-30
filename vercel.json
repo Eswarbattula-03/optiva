@@ -5,17 +5,13 @@
   "outputDirectory": "vercel_public",
   "rewrites": [
     {
-      "source": "/",
-      "destination": "https://optiva-1-qupo.onrender.com/"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "https://optiva-1-qupo.onrender.com/$1"
+      "source": "/:path*",
+      "destination": "https://optiva-1-qupo.onrender.com/:path*"
     }
   ],
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/:path*",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },
@@ -24,7 +20,7 @@
       ]
     },
     {
-      "source": "/static/(.*)",
+      "source": "/static/:path*",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
